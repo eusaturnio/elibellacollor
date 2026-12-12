@@ -87,11 +87,16 @@
       --ios-orange: #FF9500;
       --ios-green: #34C759;
       --ios-red: #FF3B30;
-      --ios-tint-blue: #DCE9FD;
-      --ios-tint-orange: #FFF0D6;
-      --ios-tint-green: #DDF4E2;
-      --ios-tint-purple: #ECE6FA;
-      --ios-tint-red: #FFE2E0;
+      /* Três cores com o mesmo brilho, uma para cada coisa:
+         azul = Salão da Belê, laranja = Em casa, verde = dinheiro e ganhos.
+         Rosa só para o que pede atenção, cinza para o neutro, lilás só no perfil. */
+      --ios-tint-blue: #E3EDFC;
+      --ios-tint-orange: #FDEDDC;
+      --ios-tint-green: #E1F4E6;
+      --ios-tint-purple: #EEEAF9;
+      --ios-tint-red: #FCE7E6;
+      --ios-tint-gray: #ECECF0;
+      --ios-ink-red: #B3261E;
       --ios-ease: cubic-bezier(0.32, 0.72, 0, 1);
       --ios-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       --ios-ease-in: cubic-bezier(0.4, 0, 1, 1);
@@ -122,18 +127,22 @@
     html .text-\[\#5A677D\] { color: #3D5A86; }
     html .text-\[\#7D7052\] { color: #9A5800; }
     html .text-\[\#5C6949\], html .text-\[\#4E5A3E\], html .text-\[\#6B7D54\] { color: #1F7A3A; }
-    html .text-\[\#842029\] { color: #D70015; }
+    html .text-\[\#842029\] { color: var(--ios-ink-red); }
 
     /* Salão da Belê = azul, Em casa = laranja, verde = dinheiro e resumo, lilás = perfil */
     html .bg-\[\#CFDCF2\] { background-color: var(--ios-tint-blue); }
-    html .bg-\[\#CFDCF2\]\/75 { background-color: rgba(220, 233, 253, 0.8); }
-    html .bg-\[\#BFCFE9\] { background-color: #C8DBFB; }
+    html .bg-\[\#CFDCF2\]\/75 { background-color: rgba(227, 237, 252, 0.8); }
+    html .bg-\[\#BFCFE9\] { background-color: #CFE0FB; }
+    html .tint-alert { background-color: var(--ios-tint-red); }
+    html .tint-alert-soft { background-color: rgba(252, 231, 230, 0.7); }
+    html .ink-alert { color: var(--ios-ink-red); }
+    html .tint-neutral { background-color: var(--ios-tint-gray); }
     html .bg-\[\#F6EBD0\], html .hover\:bg-\[\#F6EBD0\]:hover { background-color: var(--ios-tint-orange); }
-    html .bg-\[\#F6EBD0\]\/85 { background-color: rgba(255, 240, 214, 0.9); }
-    html .bg-\[\#F6EBD0\]\/75 { background-color: rgba(255, 240, 214, 0.8); }
+    html .bg-\[\#F6EBD0\]\/85 { background-color: rgba(253, 237, 220, 0.9); }
+    html .bg-\[\#F6EBD0\]\/75 { background-color: rgba(253, 237, 220, 0.8); }
     html .bg-\[\#DDE8CC\] { background-color: var(--ios-tint-green); }
     html .bg-\[\#E4DAF0\] { background-color: var(--ios-tint-purple); }
-    html .bg-\[\#D5C7E8\] { background-color: #E0D6F7; }
+    html .bg-\[\#D5C7E8\] { background-color: #E2DCF5; }
     html .bg-\[\#F8D7DA\] { background-color: var(--ios-tint-red); }
     html .bg-\[\#6882AD\] { background-color: var(--ios-blue); }
     html .bg-\[\#6882AD\]\/55 { background-color: rgba(0, 122, 255, 0.5); }
@@ -197,6 +206,10 @@
       box-shadow: 0 0 0 1px rgba(0, 122, 255, 0.55), 0 0 0 4px rgba(0, 122, 255, 0.14);
     }
     html ::placeholder { color: rgba(60, 60, 67, 0.35); }
+    /* Campo de busca de clientes mantém o formato de pílula */
+    html input.rounded-full:not([type="checkbox"]):not([type="radio"]):not([type="file"]) { border-radius: 9999px; }
+    /* Avisos longos ficam em duas ou três linhas legíveis */
+    #toast.toast-long { border-radius: 18px; font-size: 13px; line-height: 1.35; max-width: 22rem; padding: 12px 16px; }
 
     /* Caixas de marcar viram chaves no estilo iPhone */
     html input[type="checkbox"]:not(.__ios) {
@@ -579,7 +592,7 @@
         </div>
 
         <div class="flex gap-2.5 pt-2">
-          <button type="button" id="delete-service-btn" class="hidden px-4 py-3 rounded-full bg-rose-50 text-rose-700 font-medium text-sm hover:bg-rose-100">
+          <button type="button" id="delete-service-btn" class="hidden px-4 py-3 rounded-full tint-alert ink-alert font-medium text-sm hover:bg-rose-100">
             Excluir
           </button>
           <button type="submit" class="flex-1 py-3 rounded-full bg-[#1A1A1A] text-white font-medium text-base hover:opacity-90 active:scale-[0.99] transition">
@@ -634,7 +647,7 @@
         </div>
 
         <div class="flex gap-2 pt-1">
-          <button type="button" id="delete-client-btn" class="hidden px-3.5 py-2.5 rounded-full bg-rose-50 text-rose-700 font-medium text-xs hover:bg-rose-100">
+          <button type="button" id="delete-client-btn" class="hidden px-3.5 py-2.5 rounded-full tint-alert ink-alert font-medium text-xs hover:bg-rose-100">
             Excluir
           </button>
           <button type="submit" class="flex-1 py-2.5 rounded-full bg-[#1A1A1A] text-white font-medium text-sm hover:opacity-90 active:scale-[0.99] transition">
@@ -650,7 +663,7 @@
     <div class="ios-sheet w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <span class="inline-block text-[10px] font-semibold uppercase tracking-wider text-[#7D7052] bg-[#F6EBD0] px-3 py-1 rounded-full">Atendimento atrasado</span>
+          <span class="inline-block text-[10px] font-semibold uppercase tracking-wider ink-alert tint-alert px-3 py-1 rounded-full">Atendimento atrasado</span>
           <h2 id="overdue-client-name" class="text-lg font-medium text-[#1A1A1A] mt-2">Cliente</h2>
           <p id="overdue-details" class="text-xs text-[#8A8A8A]"></p>
         </div>
@@ -690,6 +703,22 @@
     </div>
   </div>
 
+  <div id="paid-modal" class="ios-modal fixed inset-0 z-50 hidden items-center justify-center bg-[#1A1A1A]/35 backdrop-blur-xs p-4">
+    <div class="ios-sheet w-full max-w-sm bg-white rounded-[28px] p-5 shadow-2xl space-y-4">
+      <div class="space-y-1.5">
+        <h3 id="paid-title" class="text-lg font-medium text-[#1A1A1A]">A cliente já pagou?</h3>
+        <p id="paid-message" class="text-sm text-[#8A8A8A]"></p>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" class="paid-choice py-3 rounded-2xl bg-[#DDE8CC] text-[#1A1A1A] font-medium text-sm" data-paid-method="pix">Pix</button>
+        <button type="button" class="paid-choice py-3 rounded-2xl bg-[#DDE8CC] text-[#1A1A1A] font-medium text-sm" data-paid-method="dinheiro">Dinheiro</button>
+        <button type="button" class="paid-choice py-3 rounded-2xl bg-[#DDE8CC] text-[#1A1A1A] font-medium text-sm" data-paid-method="cartao">Cartão</button>
+      </div>
+      <button type="button" class="paid-choice w-full py-2.5 rounded-full bg-[#F5F3F0] text-[#1A1A1A] font-medium text-sm" data-paid-method="">Ainda não pagou</button>
+      <p class="paid-later-note text-[11px] text-[#8A8A8A] text-center">Se ainda não pagou, fica na lista "Falta receber" da tela inicial.</p>
+    </div>
+  </div>
+
   <input type="file" id="import-file-input" accept=".json,application/json" class="hidden" />
   <input type="file" id="profile-photo-input" accept="image/*" class="hidden" />
 
@@ -706,11 +735,14 @@
       if (period === 'semana' || period === 'mes') {
         const isWeek = period === 'semana';
         contextLabel = isWeek ? 'Na semana' : 'No mês';
-        const tiredLimit = isWeek ? 32 : 130;
-        const richConcluded = isWeek ? 18 : 60;
-        const richMoney = isWeek ? 900 : 3000;
-        const happyActive = isWeek ? 12 : 30;
-        const neutralActive = isWeek ? 5 : 10;
+        // Os limites seguem a meta semanal que ela escolhe em Opções
+        const weekGoal = Math.max(1, Number(state.weeklyGoal) || 15);
+        const target = isWeek ? weekGoal : weekGoal * 4;
+        const tiredLimit = Math.round(target * 2.1);
+        const richConcluded = Math.round(target * 1.2);
+        const richMoney = target * 60;
+        const happyActive = Math.max(1, Math.round(target * 0.8));
+        const neutralActive = Math.max(1, Math.round(target * 0.35));
 
         if (pendingEliane > receivedEliane && pendingEliane > 0) {
           mood = 'endividado';
@@ -723,25 +755,25 @@
           reason = 'Muitos serviços concluídos e dinheiro entrando!';
         } else if (activeCount >= happyActive) {
           mood = 'feliz';
-          reason = 'Movimento ótimo e resultados em dia.';
+          reason = `Perto ou acima da sua meta (${target} atendimentos ${isWeek ? 'na semana' : 'no mês'}).`;
         } else if (activeCount >= neutralActive) {
           mood = 'neutro';
           reason = 'Rotina equilibrada no período.';
         } else {
           mood = 'triste';
-          reason = 'Poucos agendamentos registrados ainda.';
+          reason = `Ainda longe da sua meta (${target} atendimentos ${isWeek ? 'na semana' : 'no mês'}).`;
         }
       } else if (mode === 'bele') {
         contextLabel = `Salão • ${activeCount} hoje`;
         if (activeCount >= 8) {
           mood = 'cansado';
-          reason = 'Mais de 7 clientes no salão — hora de descansar!';
+          reason = 'Muitas clientes no salão hoje. Lembre de descansar!';
         } else if (concludedCount >= 5 && receivedEliane >= 200) {
           mood = 'rico';
           reason = 'Salão cheio e ótimo faturamento hoje!';
         } else if (activeCount >= 5 || (concludedCount >= 3 && receivedEliane >= 120)) {
           mood = 'feliz';
-          reason = 'Bom movimento no Salão da Belê (meta ~7/dia).';
+          reason = 'Bom movimento no Salão da Belê hoje.';
         } else if (activeCount >= 3) {
           mood = 'neutro';
           reason = 'Movimento moderado no salão hoje.';
@@ -750,13 +782,13 @@
           reason = 'Pouco valor recebido no salão até agora.';
         } else {
           mood = 'triste';
-          reason = 'Poucos agendamentos no salão hoje (meta ~7/dia).';
+          reason = 'Poucos agendamentos no salão hoje.';
         }
       } else if (mode === 'casa') {
         contextLabel = `Em casa • ${activeCount} hoje`;
         if (activeCount >= 4) {
           mood = 'cansado';
-          reason = 'Dia bem cheio em casa — lembre de descansar!';
+          reason = 'Dia bem cheio em casa. Lembre de descansar!';
         } else if (pendingEliane > receivedEliane && pendingEliane > 0) {
           mood = 'endividado';
           reason = 'Pagamentos em casa ainda pendentes.';
@@ -765,19 +797,19 @@
           reason = 'Meta em casa batida e tudo recebido!';
         } else if (activeCount >= 2 || (concludedCount >= 2 && receivedEliane > 0)) {
           mood = 'feliz';
-          reason = 'Bom movimento em casa hoje (meta ~3/dia).';
+          reason = 'Bom movimento em casa hoje.';
         } else if (activeCount === 1) {
           mood = 'neutro';
           reason = 'Rotina leve em casa hoje.';
         } else {
           mood = 'triste';
-          reason = 'Sem agendamentos em casa hoje (meta ~3/dia).';
+          reason = 'Sem agendamentos em casa hoje.';
         }
       } else {
         contextLabel = `Geral • ${activeCount} hoje`;
         if (activeCount >= 9) {
           mood = 'cansado';
-          reason = 'Muitos atendimentos hoje — cuide do descanso!';
+          reason = 'Muitos atendimentos hoje. Cuide do descanso!';
         } else if (pendingEliane > receivedEliane && pendingEliane > 0) {
           mood = 'endividado';
           reason = 'Há valores pendentes para receber hoje.';
@@ -809,9 +841,9 @@
         feliz: 'bg-white/85 text-[#1A1A1A]',
         neutro: 'bg-white/85 text-[#1A1A1A]',
         triste: 'bg-white/85 text-[#1A1A1A]',
-        rico: 'bg-[#F6EBD0] text-[#1A1A1A]',
-        endividado: 'bg-rose-100 text-[#1A1A1A]',
-        cansado: 'bg-[#E4DAF0] text-[#1A1A1A]'
+        rico: 'bg-[#DDE8CC] text-[#1A1A1A]',
+        endividado: 'tint-alert ink-alert',
+        cansado: 'tint-neutral text-[#1A1A1A]'
       };
 
       return {
@@ -830,11 +862,11 @@
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${mascot.badgeCls}">${escapeHtml(mascot.label)}</span>
-              <span class="text-[10px] font-medium text-[#5A677D]">${escapeHtml(mascot.contextLabel)}</span>
+              <span class="text-[10px] font-medium text-[#6E6E6E]">${escapeHtml(mascot.contextLabel)}</span>
             </div>
             <p class="text-[11px] text-[#1A1A1A] mt-1 leading-snug">${escapeHtml(mascot.reason)}</p>
           </div>
-          <img src="${mascot.img}" alt="Mascote ${escapeHtml(mascot.label)}" class="${compact ? 'h-12 w-12' : 'h-[70px] w-[70px]'} object-contain shrink-0 select-none pointer-events-none" style="-webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 100%); mask-image: linear-gradient(to bottom, black 78%, transparent 100%);" />
+          <img src="${mascot.img}" alt="Mascote ${escapeHtml(mascot.label)}" class="${compact ? 'h-12 w-12' : 'h-[70px] w-[70px]'} object-contain shrink-0 select-none pointer-events-none" />
         </div>
       `;
     }
@@ -947,8 +979,8 @@
     function getCloudBadgeMeta() {
       if (cloudSyncStatus === 'synced') return { text: 'Nuvem conectada', cls: 'bg-[#DDE8CC] text-[#1A1A1A]' };
       if (cloudSyncStatus === 'saving') return { text: 'Salvando...', cls: 'bg-[#CFDCF2] text-[#1A1A1A]' };
-      if (cloudSyncStatus === 'offline') return { text: 'Offline (local)', cls: 'bg-[#F6EBD0] text-[#1A1A1A]' };
-      if (cloudSyncStatus === 'error') return { text: 'Erro na nuvem', cls: 'bg-[#F8D7DA] text-[#842029]' };
+      if (cloudSyncStatus === 'offline') return { text: 'Offline (local)', cls: 'tint-neutral text-[#1A1A1A]' };
+      if (cloudSyncStatus === 'error') return { text: 'Erro na nuvem', cls: 'tint-alert ink-alert' };
       return { text: 'Conectando...', cls: 'bg-[#F5F3F0] text-[#8A8A8A]' };
     }
 
@@ -1368,10 +1400,32 @@
 
     function parsePriceInput(val) {
       if (val === null || val === undefined) return null;
-      const cleaned = String(val).trim().replace(/\s+/g, '').replace(',', '.');
-      if (!cleaned) return null;
-      const num = parseFloat(cleaned);
+      const raw = String(val).trim();
+      if (!raw || /-/.test(raw)) return null;
+      // Aceita "80", "80,50", "R$ 80", "1.200", "1.200,00", "80 reais"
+      let s = raw.replace(/[^\d.,]/g, '');
+      if (!s || !/\d/.test(s)) return null;
+      if (s.includes(',')) {
+        // Formato brasileiro: ponto separa milhar, vírgula separa centavos
+        s = s.replace(/\./g, '');
+        const parts = s.split(',');
+        if (parts.length > 2) return null;
+        s = parts[0] + '.' + (parts[1] || '');
+      } else if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
+        // "1.200" ou "12.500" = milhar
+        s = s.replace(/\./g, '');
+      } else if ((s.match(/\./g) || []).length > 1) {
+        return null;
+      }
+      if (s.endsWith('.')) s = s.slice(0, -1);
+      if (!/^\d*(\.\d+)?$/.test(s) || s === '') return null;
+      const num = parseFloat(s);
       return isNaN(num) || num < 0 ? null : Math.round(num * 100) / 100;
+    }
+
+    function priceInputIsInvalid(val) {
+      const raw = String(val == null ? '' : val).trim();
+      return raw !== '' && parsePriceInput(raw) === null;
     }
 
     function formatBRL(value) {
@@ -1563,9 +1617,10 @@
       }
     }
 
-    function showToast(msg) {
+    function showToast(msg, duration) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
+      toast.classList.toggle('toast-long', String(msg).length > 60);
       if (!toast.classList.contains('hidden') && !toast.classList.contains('is-leaving')) {
         toast.classList.add('hidden');
         void toast.offsetWidth;
@@ -1574,7 +1629,7 @@
       clearTimeout(toast._timer);
       toast._timer = setTimeout(() => {
         animHide(toast, null, 240);
-      }, 2800);
+      }, duration || 2800);
     }
 
     function openConfirm(title, message, onConfirm) {
@@ -1589,6 +1644,83 @@
       const modal = document.getElementById('confirm-modal');
       animHide(modal, 'flex', MOTION_MS.base);
       pendingConfirmCallback = null;
+    }
+
+    // ---------- Explicar quanto de cada atendimento é dela ----------
+    function shareExplanation(a) {
+      // a = atendimento já calculado por computeDaySplits
+      if (!a.isActive) return 'Não conta no ganho (cancelado ou faltou)';
+      if (a.location !== 'bele') return '100% seu • atendimento em casa';
+      if (a.pctLabel === '100% seu') return '100% seu • primeira do dia no salão';
+      return '70% seu • a Belê fica com 30%';
+    }
+
+    function pctSnapshot(dates) {
+      const snap = {};
+      Array.from(new Set(dates.filter(Boolean))).forEach(d => {
+        computeDaySplits(d).forEach(a => {
+          snap[a.id] = { label: a.isActive ? a.pctLabel : '', name: a.clientName || 'Cliente', time: a.time || '', date: a.date };
+        });
+      });
+      return snap;
+    }
+
+    // Avisa quando encaixar, mover, cancelar ou apagar um atendimento muda a porcentagem de outra cliente
+    function warnPctChanges(before, dates, editedId) {
+      const after = pctSnapshot(dates);
+      const changes = [];
+      Object.keys(after).forEach(id => {
+        if (id === editedId) return;
+        const b = before[id];
+        const n = after[id];
+        if (!b || !n || !b.label || !n.label || b.label === n.label) return;
+        const pctB = b.label.split(' ')[0];
+        const pctN = n.label.split(' ')[0];
+        changes.push(`${n.name} (${n.time}) passou de ${pctB} para ${pctN}`);
+      });
+      if (!changes.length) return false;
+      const reason = 'porque mudou quem é a primeira cliente do dia no salão.';
+      showToast(`Atenção: ${changes.join('; ')}, ${reason}`, 7000);
+      return true;
+    }
+
+    // ---------- Perguntar se a cliente de casa já pagou ----------
+    let pendingPaidApptId = null;
+    let pendingPaidAfter = null;
+
+    function openPaidModal(apptId, afterFn) {
+      const appt = state.appointments.find(a => a.id === apptId);
+      if (!appt) return;
+      pendingPaidApptId = apptId;
+      pendingPaidAfter = afterFn || null;
+      const name = (appt.clientName || 'A cliente').split(' ')[0];
+      const modal = document.getElementById('paid-modal');
+      const isSalao = appt.location === 'bele';
+      if (isSalao) {
+        const split = computeDaySplits(appt.date).find(a => a.id === appt.id) || { elianeShare: 0, beleShare: 0 };
+        document.getElementById('paid-title').textContent = `Como ${name} pagou?`;
+        document.getElementById('paid-message').textContent = split.beleShare > 0
+          ? `No salão a cliente paga ${formatBRL(appt.price || 0)} para você. ${formatBRL(split.elianeShare)} é seu e ${formatBRL(split.beleShare)} você repassa para a Belê.`
+          : `No salão a cliente paga ${formatBRL(appt.price || 0)} para você. Como é a primeira do dia, tudo é seu.`;
+      } else {
+        document.getElementById('paid-title').textContent = `${name} já pagou?`;
+        document.getElementById('paid-message').textContent =
+          `Atendimento em casa de ${formatBRL(appt.price || 0)}, todo seu. Toque em como ela pagou.`;
+      }
+      modal.querySelectorAll('[data-paid-method=""], .paid-later-note').forEach(el => el.classList.toggle('hidden', isSalao));
+      animShow(modal, 'flex');
+    }
+
+    function closePaidModal() {
+      animHide(document.getElementById('paid-modal'), 'flex', MOTION_MS.base);
+      pendingPaidApptId = null;
+      pendingPaidAfter = null;
+    }
+
+    function getUnpaidHomeAppointments() {
+      return getEnrichedAppointments(a =>
+        a.isActive && a.status === 'concluido' && a.location !== 'bele' && !a.isPaid
+      ).sort((a, b) => ((a.date || '') + (a.time || '')).localeCompare((b.date || '') + (b.time || '')));
     }
 
     function getWeekDates(weekOffset = 0) {
@@ -1660,8 +1792,8 @@
     }
 
     // Financial Engine
-    function computeDaySplits(dateStr) {
-      const dayAppts = state.appointments
+    function computeDaySplits(dateStr, sourceList) {
+      const dayAppts = (sourceList || state.appointments)
         .filter(a => a.date === dateStr)
         .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
 
@@ -1717,6 +1849,7 @@
       let producedBele = 0;
       let receivedEliane = 0;
       let pendingEliane = 0;
+      let receivedTotal = 0;
       let concludedCount = 0;
       let activeCount = 0;
       const byMethod = { pix: 0, dinheiro: 0, cartao: 0 };
@@ -1731,8 +1864,12 @@
           const isPaid = a.location === 'bele' ? true : Boolean(a.isPaid);
           if (isPaid) {
             receivedEliane += a.elianeShare;
+            // Quem recebe da cliente é a Eliane (no salão ela recebe o total e repassa 30% à Belê),
+            // então Pix, dinheiro e cartão somam o valor inteiro que entrou na mão dela.
+            const paidTotal = a.elianeShare + a.beleShare;
+            receivedTotal += paidTotal;
             const m = a.paymentMethod || 'pix';
-            if (byMethod[m] !== undefined) byMethod[m] += a.elianeShare;
+            if (byMethod[m] !== undefined) byMethod[m] += paidTotal;
           } else {
             pendingEliane += a.elianeShare;
           }
@@ -1744,6 +1881,8 @@
         producedBele,
         receivedEliane,
         pendingEliane,
+        receivedTotal,
+        repassBele: producedBele,
         concludedCount,
         activeCount,
         byMethod
@@ -1910,8 +2049,8 @@
             id: nid,
             category: 'hoje',
             priority: 100,
-            badge: 'Aguardando confirmação',
-            badgeCls: 'bg-[#F6EBD0] text-[#1A1A1A]',
+            badge: 'A confirmar',
+            badgeCls: 'tint-neutral text-[#1A1A1A]',
             title: `${a.clientName} — Hoje às ${a.time || '--:--'}`,
             lines: [
               `Serviço: ${srvText}`,
@@ -1988,7 +2127,7 @@
           category: 'oportunidades',
           priority: 90 + Math.min(rc.daysAway, 60) / 100,
           badge: `${rc.daysAway} dias sem retornar`,
-          badgeCls: 'bg-[#F6EBD0] text-[#1A1A1A]',
+          badgeCls: 'tint-neutral text-[#1A1A1A]',
           title: `${rc.clientName} — ${rc.daysAway} dias sem retornar`,
           lines: [
             `Último serviço: ${rc.lastServicesText}`,
@@ -2032,8 +2171,8 @@
           id: nid,
           category: 'oportunidades',
           priority: 88,
-          badge: a.status === 'falta' ? 'Não compareceu' : 'Cancelou sem remarcar',
-          badgeCls: 'bg-rose-100 text-[#1A1A1A]',
+          badge: a.status === 'falta' ? 'Faltou' : 'Cancelou sem remarcar',
+          badgeCls: 'tint-alert ink-alert',
           title: `${a.clientName} ainda não remarcou`,
           lines: [
             `Data anterior: ${a.date.split('-').reverse().join('/')} • ${srvText}`,
@@ -2086,6 +2225,10 @@
         const nid = `free-${dStr}`;
         if (isNotifDismissed(nid)) return;
         const dayBooked = state.appointments.filter(a => a.date === dStr && a.status !== 'cancelado' && a.status !== 'falta');
+        // Só sugere horário vago em dia da semana em que ela costuma atender (ex.: não sugere domingo se nunca atende domingo)
+        const weekday = new Date(dStr + 'T12:00:00').getDay();
+        const worksThatWeekday = state.appointments.some(a => a.date && a.date !== dStr && new Date(a.date + 'T12:00:00').getDay() === weekday);
+        if (!worksThatWeekday && dayBooked.length === 0) return;
         const freeSlot = candidateSlots.find(slot => {
           if (idx === 0 && slot <= nowTime) return false;
           return !dayBooked.some(b => (b.time || '').slice(0, 2) === slot.slice(0, 2));
@@ -2160,7 +2303,9 @@
             badge: 'Serviços',
             badgeCls: 'bg-[#E4DAF0] text-[#1A1A1A]',
             title: `${least[0]} está com pouca procura`,
-            lines: [`Apenas ${least[1]} agendamento(s) registrado(s) até agora.`],
+            lines: [least[1] === 0
+              ? 'Ainda não tem nenhum agendamento com esse serviço.'
+              : `Só ${least[1]} ${least[1] === 1 ? 'agendamento registrado' : 'agendamentos registrados'} até agora.`],
             suggestion: `Experimente oferecer ${least[0]} junto com os atendimentos que você já tem marcados.`
           });
         }
@@ -2384,10 +2529,10 @@
       const isBele = a.location === 'bele';
       const statusBadges = {
         agendado: { text: 'Agendado', cls: 'bg-[#F5F3F0] text-[#1A1A1A]' },
-        aguardando: { text: 'A confirmar', cls: 'bg-[#F6EBD0] text-[#1A1A1A]' },
+        aguardando: { text: 'A confirmar', cls: 'tint-neutral text-[#1A1A1A]' },
         concluido: { text: 'Concluído', cls: 'bg-[#DDE8CC] text-[#1A1A1A]' },
-        cancelado: { text: 'Cancelado', cls: 'bg-rose-100 text-[#1A1A1A]' },
-        falta: { text: 'Faltou', cls: 'bg-[#F6EBD0] text-[#1A1A1A]' }
+        cancelado: { text: 'Cancelado', cls: 'tint-alert ink-alert' },
+        falta: { text: 'Faltou', cls: 'tint-alert ink-alert' }
       };
       const st = statusBadges[a.status] || statusBadges.agendado;
       const servicesText = (a.services && a.services.length > 0) ? a.services.map(s => s.name).join(' + ') : 'Atendimento';
@@ -2405,8 +2550,16 @@
             </div>
             <div class="text-right shrink-0">
               ${a.isActive
-                ? `<p class="text-xs font-semibold text-[#1A1A1A]">${formatBRL(a.elianeShare)}</p>`
-                : `<p class="text-[11px] text-[#8A8A8A] line-through">${formatBRL(a.price)}</p>`
+                ? `<p class="text-xs font-semibold text-[#1A1A1A]">${formatBRL(a.elianeShare)} <span class="font-normal text-[#8A8A8A]">seu</span></p>
+                   <p class="text-[10px] text-[#6E6E6E] leading-tight mt-0.5">${
+                     a.location !== 'bele'
+                       ? '100% seu • em casa'
+                       : (a.beleShare > 0
+                           ? `70% de ${formatBRL(a.price)} • ${formatBRL(a.beleShare)} da Belê`
+                           : '100% seu • primeira do dia')
+                   }</p>`
+                : `<p class="text-[11px] text-[#8A8A8A] line-through">${formatBRL(a.price)}</p>
+                   <p class="text-[10px] text-[#8A8A8A] leading-tight mt-0.5">não conta</p>`
               }
             </div>
           </div>
@@ -2421,7 +2574,7 @@
                     const methodLabels = { pix: 'Pix', dinheiro: 'Dinheiro', cartao: 'Cartão' };
                     const methodName = methodLabels[a.paymentMethod || 'pix'] || 'Pix';
                     if (a.location === 'casa' && !a.isPaid) {
-                      return `<span class="text-[#1A1A1A] bg-[#F6EBD0] px-2.5 py-0.5 rounded-full">Pendente</span>`;
+                      return `<button type="button" data-mark-received="${a.id}" class="tint-alert ink-alert px-2.5 py-0.5 rounded-full">Falta receber • tocar quando pagar</button>`;
                     }
                     return `<span class="text-[#1A1A1A] bg-[#DDE8CC] px-2.5 py-0.5 rounded-full">Pago • ${methodName}</span>`;
                   })()
@@ -2570,28 +2723,29 @@
 
             <div>
               <div class="flex items-center justify-between mb-0.5">
-                <label for="appt-price" class="text-[11px] font-medium text-[#8A8A8A]">Valor total (R$)</label>
+                <label for="appt-price" class="text-[11px] font-medium text-[#8A8A8A]">Valor que a cliente paga (R$)</label>
                 <span id="appt-price-profile-tag" class="text-[11px] font-medium text-[#5A677D]"></span>
               </div>
               <input type="text" inputmode="decimal" id="appt-price" required value="${escapeHtml(d.priceStr || '')}" placeholder="0,00" class="w-full rounded-2xl bg-[#F5F3F0] px-3 py-1.5 font-semibold text-[#1A1A1A] outline-none" />
               <p id="appt-price-hint" class="text-[11px] text-[#8A8A8A] mt-1 hidden"></p>
+              <p id="appt-share-preview" class="text-[12px] font-medium text-[#3F5A2A] bg-[#DDE8CC] rounded-xl px-2.5 py-1.5 mt-1.5 hidden"></p>
             </div>
 
             <div>
               <label for="appt-status" class="block text-[11px] font-medium text-[#8A8A8A] mb-0.5">Situação</label>
               <select id="appt-status" class="w-full rounded-2xl bg-[#F5F3F0] px-3 py-1.5 font-medium text-[#1A1A1A] outline-none">
-                <option value="agendado" ${d.status === 'agendado' ? 'selected' : ''}>Agendado (confirmado)</option>
-                <option value="aguardando" ${d.status === 'aguardando' ? 'selected' : ''}>Aguardando confirmação</option>
+                <option value="agendado" ${d.status === 'agendado' ? 'selected' : ''}>Agendado</option>
+                <option value="aguardando" ${d.status === 'aguardando' ? 'selected' : ''}>A confirmar</option>
                 <option value="concluido" ${d.status === 'concluido' ? 'selected' : ''}>Concluído</option>
                 <option value="cancelado" ${d.status === 'cancelado' ? 'selected' : ''}>Cancelado</option>
-                <option value="falta" ${d.status === 'falta' ? 'selected' : ''}>Não compareceu</option>
+                <option value="falta" ${d.status === 'falta' ? 'selected' : ''}>Faltou</option>
               </select>
             </div>
 
             <div id="appt-payment-box" class="rounded-2xl bg-[#F5F3F0] p-3 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-medium uppercase tracking-wide text-[#8A8A8A]">Pagamento</span>
-                <span id="appt-payment-rule-badge" class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#CFDCF2] text-[#1A1A1A]">Salão: sempre pago</span>
+                <span id="appt-payment-rule-badge" class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#CFDCF2] text-[#1A1A1A]">No salão: você recebe e repassa 30%</span>
               </div>
 
               <div id="appt-paid-toggle-wrap" class="ios-reveal hidden grid grid-cols-2 gap-1.5">
@@ -2615,7 +2769,7 @@
 
             <div class="flex gap-2 pt-1">
               ${isEdit ? `
-                <button type="button" id="delete-appt-btn" class="px-4 py-2.5 rounded-full bg-rose-50 text-rose-700 font-medium text-xs hover:bg-rose-100">
+                <button type="button" id="delete-appt-btn" class="px-4 py-2.5 rounded-full tint-alert ink-alert font-medium text-xs hover:bg-rose-100">
                   Excluir
                 </button>
               ` : ''}
@@ -2662,34 +2816,40 @@
           <div class="flex items-center justify-between gap-3">
             <div>
               <div class="flex items-baseline gap-1">
+                <span class="text-sm font-normal text-[#5C6949]">${todayParts.symbol}</span>
                 <span class="text-[30px] font-light tracking-tight leading-none text-[#1A1A1A]">${todayParts.amount}</span>
-                <span class="text-xs font-normal text-[#5C6949]">${todayParts.symbol}</span>
               </div>
-              <p class="text-[11px] text-[#4E5A3E] mt-0.5">Recebido hoje</p>
+              <p class="text-[11px] text-[#4E5A3E] mt-0.5">Seu ganho já recebido hoje</p>
             </div>
             <div class="w-24 shrink-0">
               ${sparklineSvg}
             </div>
           </div>
 
+          ${todaySum.repassBele > 0 ? `
+            <p class="text-[11px] text-[#3F4A31] bg-white/60 rounded-xl px-2.5 py-1.5">
+              Hoje as clientes te pagaram ${formatBRL(todaySum.receivedTotal)} no total. Desse valor, <strong class="font-semibold">${formatBRL(todaySum.repassBele)}</strong> é da Belê para você repassar.
+            </p>
+          ` : ''}
+
           <div class="grid grid-cols-3 gap-1.5">
             <div class="soft-mini px-2.5 py-2 flex items-center justify-between gap-1">
               <div>
                 <p class="text-xs font-semibold text-[#1A1A1A] leading-tight">${todaySum.activeCount}</p>
-                <p class="text-[10px] text-[#6B7D54]">Hoje</p>
+                <p class="text-[10px] text-[#6B7D54]">Clientes hoje</p>
               </div>
               <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#5C6949] shrink-0" stroke-width="1.6"></i>
             </div>
             <div class="soft-mini px-2.5 py-2 flex items-center justify-between gap-1">
               <div>
                 <p class="text-xs font-semibold text-[#1A1A1A] leading-tight">${todaySum.concludedCount}</p>
-                <p class="text-[10px] text-[#6B7D54]">Concl.</p>
+                <p class="text-[10px] text-[#6B7D54]">Feitos</p>
               </div>
               <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#5C6949] shrink-0" stroke-width="1.6"></i>
             </div>
             <div class="soft-mini px-2.5 py-2">
               <p class="text-[11px] font-semibold text-[#1A1A1A] truncate leading-tight">${formatBRL(monthSum.receivedEliane)}</p>
-              <p class="text-[10px] text-[#6B7D54]">No mês</p>
+              <p class="text-[10px] text-[#6B7D54]">Recebido no mês</p>
             </div>
           </div>
 
@@ -2715,7 +2875,8 @@
             const predictedBele = activeLoc.reduce((acc, a) => acc + a.beleShare, 0);
             const selectedDateObj = new Date(state.selectedDate + 'T12:00:00');
             const selectedDateLabel = selectedDateObj.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
-            const predParts = formatBRLParts(predictedTotal);
+            const predParts = formatBRLParts(predictedEliane);
+            const otherLocCount = dayAll.filter(a => a.isActive && a.location !== state.workMode).length;
 
             return `
               <div class="soft-card ${isBele ? 'bg-[#CFDCF2]' : 'bg-[#F6EBD0]'} p-5 space-y-4">
@@ -2737,40 +2898,39 @@
                 <div class="soft-mini p-3.5 space-y-2">
                   <div class="flex items-start justify-between gap-2">
                     <div>
-                      <p class="text-[11px] font-medium text-[#5A677D] capitalize">${selectedDateLabel} • ${activeLoc.length} no perfil</p>
-                      <p class="text-[11px] font-medium text-[#1A1A1A] mt-1">Valor total do dia</p>
+                      <p class="text-[11px] font-medium text-[#5A677D] capitalize">${selectedDateLabel} • ${activeLoc.length} ${activeLoc.length === 1 ? 'cliente' : 'clientes'}</p>
+                      <p class="text-[11px] font-medium text-[#1A1A1A] mt-1">Fica para você neste dia</p>
                       <div class="flex items-baseline gap-1">
-                        <span class="text-2xl font-light text-[#1A1A1A]">${predParts.amount}</span>
                         <span class="text-xs text-[#5A677D]">${predParts.symbol}</span>
+                        <span class="text-2xl font-light text-[#1A1A1A]">${predParts.amount}</span>
                       </div>
                     </div>
-                    <span class="px-3 py-1 rounded-full ${isBele ? 'bg-[#CFDCF2]' : 'bg-[#F6EBD0]'} text-[11px] font-medium text-[#1A1A1A] shrink-0">
-                      Previsão do dia
+                    <span class="px-3 py-1 rounded-full bg-white/70 text-[11px] font-medium text-[#1A1A1A] shrink-0">
+                      Feitos e marcados
                     </span>
                   </div>
+                  <p class="text-[10px] text-[#5A677D] leading-snug">Soma os atendimentos já feitos e os ainda marcados. Cancelados e faltas não entram.</p>
                   ${isBele ? `
-                    <div class="pt-2 border-t border-[#1A1A1A]/10 flex items-center justify-between gap-2 text-[11px] text-[#5A677D]">
-                      <span>Total Eliane: <strong class="font-medium text-[#1A1A1A]">${formatBRL(predictedEliane)}</strong></span>
-                      <span>Parte da Belê: <strong class="font-medium text-[#1A1A1A]">${formatBRL(predictedBele)}</strong></span>
+                    <div class="pt-2 border-t border-[#1A1A1A]/10 grid grid-cols-2 gap-2 text-[11px] text-[#5A677D]">
+                      <span>Clientes pagam:<br><strong class="font-medium text-[#1A1A1A]">${formatBRL(predictedTotal)}</strong></span>
+                      <span>Repassar à Belê:<br><strong class="font-medium text-[#1A1A1A]">${formatBRL(predictedBele)}</strong></span>
                     </div>
-                  ` : ''}
+                    <p class="text-[10px] text-[#5A677D] leading-snug">A primeira cliente do dia no salão é toda sua. Das outras, 70% é seu e 30% você repassa para a Belê.</p>
+                  ` : `
+                    <p class="text-[10px] text-[#5A677D] leading-snug pt-2 border-t border-[#1A1A1A]/10">Em casa tudo é seu.</p>
+                  `}
                 </div>
 
                 ${renderInlineApptCard()}
 
                 <div>
-                  ${dayAll.length > 0
+                  ${otherLocCount > 0 ? `
+                    <p class="text-[11px] text-[#5A677D] text-center pb-2">Também neste dia: ${otherLocCount} ${isBele ? (otherLocCount === 1 ? 'atendimento em casa' : 'atendimentos em casa') : (otherLocCount === 1 ? 'atendimento no salão' : 'atendimentos no salão')}.</p>
+                  ` : ''}
+                  ${dayLoc.length > 0
                     ? (() => {
-                        const statusOrder = (st) => {
-                          if (st === 'concluido') return 0;
-                          if (st === 'agendado' || st === 'aguardando') return 1;
-                          return 2;
-                        };
-                        const dayTimeline = dayAll.slice().sort((a, b) => {
-                          const diff = statusOrder(a.status) - statusOrder(b.status);
-                          if (diff !== 0) return diff;
-                          return (a.time || '').localeCompare(b.time || '');
-                        });
+                        // Só os atendimentos deste local, na ordem do horário
+                        const dayTimeline = dayLoc.slice().sort((a, b) => (a.time || '').localeCompare(b.time || ''));
                         const activeIdx = dayTimeline.findIndex(item => item.status === 'agendado' || item.status === 'aguardando');
                         const highlightIdx = activeIdx !== -1 ? activeIdx : (dayTimeline.length - 1);
                         const lineColor = isBele ? 'bg-[#6882AD]/55' : 'bg-[#A3884D]/55';
@@ -2843,18 +3003,18 @@
       const totalNotifs = notifs.all.length;
 
       const notificationsCard = `
-        <div class="soft-card bg-[#E4DAF0] p-3.5 space-y-2.5">
+        <div class="soft-card-white p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <div class="h-8 w-8 rounded-full icon-circle-white flex items-center justify-center">
+              <div class="h-8 w-8 rounded-full tint-neutral flex items-center justify-center">
                 <i data-lucide="bell" class="w-4 h-4" stroke-width="1.6"></i>
               </div>
               <h2 class="text-sm font-medium text-[#1A1A1A]">Notificações</h2>
-              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#D5C7E8] text-[#1A1A1A]">
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full tint-neutral text-[#1A1A1A]">
                 ${totalNotifs}
               </span>
             </div>
-            <button type="button" id="open-notifications-btn" class="px-3 py-1.5 rounded-full bg-white/80 text-xs font-medium text-[#1A1A1A] hover:bg-white transition">
+            <button type="button" id="open-notifications-btn" class="px-3 py-1.5 rounded-full tint-neutral text-xs font-medium text-[#1A1A1A] hover:bg-white transition">
               Ver mais
             </button>
           </div>
@@ -2879,12 +3039,12 @@
           <div class="soft-card-white p-4 space-y-3">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <div class="h-8 w-8 rounded-full bg-[#F6EBD0] text-[#1A1A1A] flex items-center justify-center">
+                <div class="h-8 w-8 rounded-full tint-alert ink-alert flex items-center justify-center">
                   <i data-lucide="clock-alert" class="w-4 h-4" stroke-width="1.6"></i>
                 </div>
                 <h2 class="text-sm font-medium text-[#1A1A1A]">Agendamentos atrasados</h2>
               </div>
-              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#F6EBD0] text-[#1A1A1A]">
+              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full tint-alert ink-alert">
                 ${overdueAppts.length}
               </span>
             </div>
@@ -2893,10 +3053,10 @@
                 const isBele = a.location === 'bele';
                 const dateFmt = a.date ? a.date.split('-').reverse().join('/') : '';
                 return `
-                  <button type="button" data-overdue-appt="${a.id}" class="w-full text-left rounded-[20px] bg-[#F6EBD0]/75 p-3 flex items-center justify-between gap-2 hover:bg-[#F6EBD0] transition">
+                  <button type="button" data-overdue-appt="${a.id}" class="w-full text-left rounded-[20px] tint-alert-soft p-3 flex items-center justify-between gap-2 transition">
                     <div class="min-w-0">
                       <p class="text-sm font-medium text-[#1A1A1A] truncate">${escapeHtml(a.clientName)}</p>
-                      <p class="text-[11px] text-[#7D7052] mt-0.5">${dateFmt} às ${escapeHtml(a.time || '--:--')} • ${isBele ? 'Salão da Belê' : 'Em casa'}</p>
+                      <p class="text-[11px] text-[#8A8A8A] mt-0.5">${dateFmt} às ${escapeHtml(a.time || '--:--')} • ${isBele ? 'Salão da Belê' : 'Em casa'}</p>
                     </div>
                     <span class="text-[11px] font-medium text-[#1A1A1A] bg-white px-3 py-1 rounded-full shrink-0">
                       Resolver
@@ -2909,9 +3069,37 @@
         `
         : '';
 
+      // Quem ainda deve: atendimentos em casa já feitos e ainda não pagos
+      const unpaidList = getUnpaidHomeAppointments();
+      const unpaidTotal = unpaidList.reduce((acc, a) => acc + a.elianeShare, 0);
+      const unpaidCard = unpaidList.length > 0 ? `
+        <div class="soft-card-white p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-medium text-[#1A1A1A]">Falta receber</p>
+              <p class="text-[11px] ink-alert">${unpaidList.length === 1 ? '1 cliente ainda não pagou' : unpaidList.length + ' clientes ainda não pagaram'}</p>
+            </div>
+            <p class="text-base font-semibold ink-alert">${formatBRL(unpaidTotal)}</p>
+          </div>
+          <div class="space-y-1.5">
+            ${unpaidList.slice(0, 6).map(a => `
+              <div class="tint-alert-soft rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-medium text-[#1A1A1A] truncate">${escapeHtml(a.clientName || 'Cliente')}</p>
+                  <p class="text-[10px] text-[#8A8A8A]">${(a.date || '').split('-').reverse().join('/')} • ${formatBRL(a.elianeShare)}</p>
+                </div>
+                <button type="button" data-mark-received="${a.id}" class="px-3 py-1.5 rounded-full bg-[#1A1A1A] text-white text-[11px] font-medium shrink-0">Recebi</button>
+              </div>
+            `).join('')}
+            ${unpaidList.length > 6 ? `<p class="text-[11px] text-[#8A8A8A] text-center">E mais ${unpaidList.length - 6} na lista, que vão aparecendo conforme você marca as de cima.</p>` : ''}
+          </div>
+        </div>
+      ` : '';
+
       return `
         <div class="space-y-4">
           ${!state.workMode ? summaryCard : ''}
+          ${!state.workMode ? unpaidCard : ''}
           ${!state.workMode ? renderInlineApptCard() : ''}
           ${workSection}
           ${!state.workMode ? notificationsCard + overdueCard : ''}
@@ -3073,7 +3261,7 @@
         })
         .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
 
-      const avatarBgs = ['bg-[#CFDCF2]', 'bg-[#DDE8CC]', 'bg-[#E4DAF0]', 'bg-[#F6EBD0]'];
+      const avatarBgs = ['bg-[#E4DAF0]']; // lilás = pessoas; azul, laranja e verde ficam só para Salão, Em casa e dinheiro
 
       const listHtml = filtered.length > 0
         ? filtered.map((c, idx) => {
@@ -3192,7 +3380,7 @@
         chartValues = sums;
       }
 
-      const mainChartSvg = buildSmoothSvgChart(chartValues, chartLabels, '#007AFF', 290, 64, true);
+      const mainChartSvg = buildSmoothSvgChart(chartValues, chartLabels, '#34C759', 290, 64, true);
       const totalParts = formatBRLParts(sum.producedEliane);
       const periodTitles = { hoje: 'Hoje', semana: 'Semana', mes: 'Mês' };
 
@@ -3211,11 +3399,11 @@
             `).join('')}
           </div>
 
-          <!-- Card principal em azul pastel com gráfico suave -->
-          <div class="soft-card bg-[#CFDCF2] p-4 space-y-2.5">
+          <!-- Card principal em verde (dinheiro dela) com gráfico suave -->
+          <div class="soft-card bg-[#DDE8CC] p-4 space-y-2.5">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="h-2 w-2 rounded-full bg-[#6882AD]"></span>
+                <span class="h-2 w-2 rounded-full bg-[#6B7D54]"></span>
                 <span class="text-xs font-medium text-[#1A1A1A]">Seu ganho • ${periodTitles[state.ganhosPeriod]}</span>
               </div>
               <div class="h-9 w-9 rounded-full icon-circle-white flex items-center justify-center">
@@ -3225,16 +3413,17 @@
 
             <div>
               <div class="flex items-baseline gap-1.5">
+                <span class="text-sm font-normal text-[#5C6949]">${totalParts.symbol}</span>
                 <span class="text-[32px] font-light tracking-tight leading-none text-[#1A1A1A]">${totalParts.amount}</span>
-                <span class="text-sm font-normal text-[#5A677D]">${totalParts.symbol}</span>
               </div>
+              <p class="text-[11px] text-[#4E5A3E] mt-1 leading-snug">É o que fica para você nos atendimentos já feitos. A parte da Belê não entra aqui.</p>
               <div class="flex items-center gap-2 mt-2 flex-wrap">
-                <span class="px-3 py-1 rounded-full bg-[#BFCFE9] text-[11px] font-medium text-[#1A1A1A]">
-                  Recebido: ${formatBRL(sum.receivedEliane)}
+                <span class="px-3 py-1 rounded-full bg-white/70 text-[11px] font-medium text-[#1A1A1A]">
+                  Já recebido: ${formatBRL(sum.receivedEliane)}
                 </span>
                 ${sum.pendingEliane > 0 ? `
-                  <span class="px-3 py-1 rounded-full bg-[#F6EBD0] text-[11px] font-medium text-[#1A1A1A]">
-                    Pendente: ${formatBRL(sum.pendingEliane)}
+                  <span class="px-3 py-1 rounded-full tint-alert ink-alert text-[11px] font-medium">
+                    Falta receber: ${formatBRL(sum.pendingEliane)}
                   </span>
                 ` : ''}
               </div>
@@ -3256,27 +3445,34 @@
 
           <!-- Dois cards pastéis por local -->
           <div class="grid grid-cols-2 gap-3">
-            <div class="soft-card bg-[#F6EBD0] p-4 space-y-1.5">
+            <div class="soft-card bg-[#CFDCF2] p-4 space-y-1.5">
               <div class="flex items-center gap-1.5 text-xs font-medium text-[#1A1A1A]">
                 <i data-lucide="store" class="w-3.5 h-3.5" stroke-width="1.6"></i>
                 <span>Salão da Belê</span>
               </div>
               <p class="text-xl font-light text-[#1A1A1A]">${formatBRL(beleSum.producedEliane)}</p>
-              <p class="text-[11px] text-[#7D7052]">Parte da Belê: ${formatBRL(beleSum.producedBele)}</p>
+              <p class="text-[11px] text-[#5A677D]">Seu ganho no salão</p>
+              <p class="text-[11px] text-[#5A677D]">Repassar à Belê: <strong class="font-medium text-[#1A1A1A]">${formatBRL(beleSum.repassBele)}</strong></p>
             </div>
-            <div class="soft-card bg-[#E4DAF0] p-4 space-y-1.5">
+            <div class="soft-card bg-[#F6EBD0] p-4 space-y-1.5">
               <div class="flex items-center gap-1.5 text-xs font-medium text-[#1A1A1A]">
                 <i data-lucide="home" class="w-3.5 h-3.5" stroke-width="1.6"></i>
                 <span>Em casa</span>
               </div>
               <p class="text-xl font-light text-[#1A1A1A]">${formatBRL(casaSum.producedEliane)}</p>
-              <p class="text-[11px] text-[#5E586B]">Pendente: ${formatBRL(casaSum.pendingEliane)}</p>
+              <p class="text-[11px] text-[#7D7052]">Seu ganho em casa</p>
+              <p class="text-[11px] text-[#7D7052]">Falta receber: <strong class="font-medium text-[#1A1A1A]">${formatBRL(casaSum.pendingEliane)}</strong></p>
             </div>
           </div>
 
           <!-- Recebimentos por forma -->
           <div class="soft-card-white p-4 space-y-3">
-            <h3 class="text-sm font-medium text-[#1A1A1A]">Recebimentos por forma</h3>
+            <div>
+              <h3 class="text-sm font-medium text-[#1A1A1A]">Dinheiro que entrou: ${formatBRL(sum.receivedTotal)}</h3>
+              <p class="text-[11px] text-[#8A8A8A] mt-0.5 leading-snug">${sum.repassBele > 0
+                ? `Tudo o que as clientes te pagaram, separado por forma. Desse valor, ${formatBRL(sum.repassBele)} é da Belê e ${formatBRL(sum.receivedTotal - sum.repassBele)} é seu.`
+                : 'Tudo o que as clientes te pagaram, separado por forma.'}</p>
+            </div>
             <div class="grid grid-cols-3 gap-2 text-center">
               <div class="rounded-2xl bg-[#F5F3F0] p-2.5">
                 <p class="text-[11px] text-[#8A8A8A]">Pix</p>
@@ -3360,7 +3556,7 @@
             <div class="flex items-center justify-between gap-3">
               <div>
                 <h2 class="text-sm font-medium text-[#1A1A1A]">Meta semanal de atendimentos</h2>
-                <p class="text-xs text-[#8A8A8A]">Usada nas dicas de produtividade</p>
+                <p class="text-xs text-[#8A8A8A]">Usada nas dicas e no humor do mascote (semana e mês)</p>
               </div>
               <input type="number" min="1" max="100" id="weekly-goal-input" value="${state.weeklyGoal || 15}" class="w-20 rounded-2xl bg-[#F5F3F0] px-3 py-2 text-center text-sm font-medium text-[#1A1A1A] outline-none" />
             </div>
@@ -3388,7 +3584,7 @@
             </div>
             <div class="flex items-center justify-between gap-2">
               <p class="text-xs text-[#8A8A8A]">Este aparelho está lembrado e não pede senha.</p>
-              <button type="button" id="forget-device-btn" class="px-4 py-2 rounded-full bg-[#F8D7DA] text-[#842029] font-medium text-xs hover:opacity-80 shrink-0">
+              <button type="button" id="forget-device-btn" class="px-4 py-2 rounded-full tint-alert ink-alert font-medium text-xs hover:opacity-80 shrink-0">
                 Esquecer aparelho
               </button>
             </div>
@@ -3624,6 +3820,18 @@
       });
     }
 
+    function computeServicesTotal(loc) {
+      let total = 0;
+      let missingCount = 0;
+      selectedApptServices.forEach(item => {
+        const srv = state.services.find(s => s.id === item.id || s.name.toLowerCase() === item.name.toLowerCase());
+        const p = srv ? (loc === 'bele' ? srv.belePrice : srv.casaPrice) : null;
+        if (p !== null && p !== undefined && p !== '' && !isNaN(Number(p))) total += Number(p);
+        else missingCount++;
+      });
+      return { total, missingCount };
+    }
+
     function recalcApptPrice() {
       const loc = document.getElementById('appt-location').value;
       let total = 0;
@@ -3641,9 +3849,23 @@
           missingCount++;
         }
       });
-      if (total > 0) {
-        document.getElementById('appt-price').value = total.toFixed(2).replace('.', ',');
+      // Só troca o valor quando o campo está vazio ou ainda tem o valor que o app mesmo colocou.
+      // Assim um valor digitado à mão não é apagado, e tirar os serviços limpa o valor automático.
+      const priceEl = document.getElementById('appt-price');
+      const current = priceEl.value.trim();
+      const lastAuto = priceEl.dataset.auto || '';
+      const canOverwrite = current === '' || current === lastAuto;
+      if (canOverwrite) {
+        if (total > 0) {
+          const autoVal = total.toFixed(2).replace('.', ',');
+          priceEl.value = autoVal;
+          priceEl.dataset.auto = autoVal;
+        } else if (selectedApptServices.length === 0 || missingCount > 0) {
+          priceEl.value = '';
+          priceEl.dataset.auto = '';
+        }
       }
+      updateSharePreview();
       const hintEl = document.getElementById('appt-price-hint');
       if (hintEl) {
         if (selectedApptServices.length > 0 && missingCount > 0) {
@@ -3653,6 +3875,63 @@
           hintEl.classList.add('hidden');
         }
       }
+    }
+
+    // Mostra, enquanto ela preenche, quanto do valor fica para ela e por quê
+    function updateSharePreview() {
+      const box = document.getElementById('appt-share-preview');
+      if (!box) return;
+      const priceRaw = document.getElementById('appt-price').value;
+      const price = parsePriceInput(priceRaw);
+      const date = document.getElementById('appt-date').value;
+      if (priceInputIsInvalid(priceRaw)) {
+        box.textContent = 'Não entendi esse valor. Escreva só números, por exemplo 80 ou 80,50.';
+        box.className = 'text-[12px] font-medium ink-alert tint-alert rounded-xl px-2.5 py-1.5 mt-1.5';
+        return;
+      }
+      if (price === null || !date) {
+        box.className = 'hidden';
+        return;
+      }
+      const draftId = (state.apptDraft && state.apptDraft.id) || '__draft__';
+      const draft = {
+        id: draftId,
+        date,
+        time: document.getElementById('appt-time').value,
+        location: document.getElementById('appt-location').value,
+        status: document.getElementById('appt-status').value,
+        price,
+        clientName: document.getElementById('appt-client-name').value.trim() || 'Esta cliente'
+      };
+      const simulated = state.appointments.filter(a => a.id !== draftId).concat([draft]);
+      const after = computeDaySplits(date, simulated);
+      const me = after.find(a => a.id === draftId);
+      if (!me) { box.className = 'hidden'; return; }
+      let text;
+      if (!me.isActive) {
+        text = 'Cancelado ou faltou: não entra no seu ganho.';
+      } else if (me.location !== 'bele') {
+        text = `Fica para você: ${formatBRL(me.elianeShare)} (100% seu, atendimento em casa).`;
+      } else if (me.beleShare === 0) {
+        text = `Fica para você: ${formatBRL(me.elianeShare)} (100% seu, primeira do dia no salão).`;
+      } else {
+        const first = after.find(a => a.isActive && a.location === 'bele');
+        text = `Fica para você: ${formatBRL(me.elianeShare)} (70% seu). Você repassa ${formatBRL(me.beleShare)} para a Belê.` +
+          (first ? ` A primeira do dia no salão é ${first.clientName || 'outra cliente'} às ${first.time}.` : '');
+      }
+      // Avisar se salvar assim muda a porcentagem de outra cliente do mesmo dia
+      const before = computeDaySplits(date);
+      const changed = [];
+      after.forEach(a => {
+        if (a.id === draftId) return;
+        const b = before.find(x => x.id === a.id);
+        if (b && b.isActive && a.isActive && b.pctLabel !== a.pctLabel) {
+          changed.push(`${a.clientName || 'outra cliente'} (${a.time}) passa de ${b.pctLabel.split(' ')[0]} para ${a.pctLabel.split(' ')[0]}`);
+        }
+      });
+      if (changed.length) text += ` Atenção: ao salvar, ${changed.join(' e ')}.`;
+      box.textContent = text;
+      box.className = 'text-[12px] font-medium text-[#3F5A2A] bg-[#DDE8CC] rounded-xl px-2.5 py-1.5 mt-1.5';
     }
 
     function syncApptLocationUI() {
@@ -3675,7 +3954,7 @@
       if (loc === 'bele') {
         animToggle(paidToggleWrap, false);
         document.getElementById('appt-is-paid').value = 'true';
-        ruleBadge.textContent = 'Salão: sempre pago';
+        ruleBadge.textContent = 'No salão: você recebe e repassa 30%';
         ruleBadge.className = 'text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#CFDCF2] text-[#1A1A1A]';
       } else {
         animToggle(paidToggleWrap, true);
@@ -3977,9 +4256,14 @@
             }
             saveState();
             render();
-            showToast('Atendimento concluído!');
+            // Perguntar como pagou (no salão) ou se já pagou (em casa), para as contas ficarem certas
+            openPaidModal(state.appointments[idx].id);
           }
         });
+      });
+
+      document.querySelectorAll('[data-mark-received]').forEach(btn => {
+        btn.addEventListener('click', () => openPaidModal(btn.dataset.markReceived));
       });
 
       document.querySelectorAll('[data-ganhos-period]').forEach(btn => {
@@ -4189,8 +4473,26 @@
       const form = document.getElementById('appt-form');
       if (!form) return;
 
+      // Se o valor já salvo é o que vem dos serviços, ele pode ser atualizado ao trocar local ou serviços
+      const priceInit = document.getElementById('appt-price');
+      if (priceInit) {
+        const t = computeServicesTotal(document.getElementById('appt-location').value);
+        const autoVal = t.total > 0 ? t.total.toFixed(2).replace('.', ',') : '';
+        if (autoVal && priceInit.value.trim() === autoVal) priceInit.dataset.auto = autoVal;
+      }
+
       syncApptLocationUI();
       renderSelectedApptServices();
+
+      ['appt-price', 'appt-client-name'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateSharePreview);
+      });
+      ['appt-date', 'appt-time', 'appt-status'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', updateSharePreview);
+      });
+      updateSharePreview();
 
       const dateInputEl = document.getElementById('appt-date');
       const dateDispEl = document.getElementById('appt-date-display');
@@ -4284,6 +4586,12 @@
 
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        const priceFieldEl = document.getElementById('appt-price');
+        if (priceInputIsInvalid(priceFieldEl.value)) {
+          showToast('Não entendi o valor. Escreva só números, por exemplo 80 ou 80,50.', 4500);
+          priceFieldEl.focus();
+          return;
+        }
         const id = document.getElementById('appt-id').value.trim();
         const location = document.getElementById('appt-location').value;
         const date = document.getElementById('appt-date').value;
@@ -4293,6 +4601,14 @@
         if (!clientId && clientName) {
           const matchedCli = state.clients.find(c => c.name.trim().toLowerCase() === clientName.toLowerCase());
           if (matchedCli) clientId = matchedCli.id;
+        }
+        // Nome digitado que ainda não é cliente vira cliente na aba Clientes
+        let createdClient = false;
+        if (!clientId && clientName) {
+          const newCli = { id: 'cli-' + Date.now(), name: clientName, phone: '', birthDate: '', notes: '' };
+          state.clients.push(newCli);
+          clientId = newCli.id;
+          createdClient = true;
         }
         const typedSrv = document.getElementById('appt-service-input').value.trim();
         if (typedSrv) {
@@ -4330,6 +4646,8 @@
         };
 
         const prevAppt = id ? state.appointments.find(a => a.id === id) : null;
+        const affectedDates = [date, prevAppt ? prevAppt.date : null];
+        const pctBefore = pctSnapshot(affectedDates);
         if (id) {
           const idx = state.appointments.findIndex(a => a.id === id);
           if (idx !== -1) state.appointments[idx] = record;
@@ -4351,13 +4669,17 @@
           state.recentEventNotifs.unshift({
             id: 'ev-canc-' + Date.now(),
             badge: 'Cancelamento',
-            badgeCls: 'bg-rose-100 text-[#1A1A1A]',
+            badgeCls: 'tint-alert ink-alert',
             title: `${clientName} cancelou (${date.split('-').reverse().join('/')} às ${time || '--:--'})`,
             lines: [`Surgiu um horário vago na agenda!`],
             suggestion: 'Você pode oferecer esse horário para outra cliente.'
           });
         }
         state.recentEventNotifs = state.recentEventNotifs.slice(0, 6);
+
+        if (!warnPctChanges(pctBefore, affectedDates, record.id) && createdClient) {
+          showToast(`Agendamento salvo! ${clientName} foi adicionada em Clientes.`);
+        }
 
         state.selectedDate = date;
         saveState();
@@ -4379,6 +4701,7 @@
             'Excluir agendamento',
             `Deseja excluir o agendamento de "${a.clientName}"?`,
             () => {
+              const pctBeforeDel = pctSnapshot([a.date]);
               state.appointments = state.appointments.filter(item => item.id !== id);
               saveState();
               collapseThen(document.getElementById('appointment-inline-card'), () => {
@@ -4388,6 +4711,7 @@
                 render();
               });
               showToast('Agendamento excluído.');
+              warnPctChanges(pctBeforeDel, [a.date], id);
             }
           );
         });
@@ -4536,7 +4860,7 @@
         saveState();
         closeOverdueModal();
         render();
-        showToast('Atendimento marcado como concluído!');
+        openPaidModal(state.appointments[idx].id);
       } else {
         closeOverdueModal();
       }
@@ -4546,6 +4870,34 @@
     document.getElementById('confirm-ok').addEventListener('click', () => {
       if (pendingConfirmCallback) pendingConfirmCallback();
       closeConfirm();
+    });
+
+    document.querySelectorAll('#paid-modal .paid-choice').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const appt = state.appointments.find(a => a.id === pendingPaidApptId);
+        const after = pendingPaidAfter;
+        const method = btn.dataset.paidMethod;
+        if (appt) {
+          if (method) {
+            appt.isPaid = true;
+            appt.paymentMethod = method;
+          } else {
+            appt.isPaid = false;
+          }
+          saveState();
+        }
+        closePaidModal();
+        render();
+        if (appt) {
+          showToast(method
+            ? `Recebido de ${(appt.clientName || 'cliente').split(' ')[0]}: ${formatBRL(appt.price || 0)}`
+            : `Anotado: ${(appt.clientName || 'a cliente').split(' ')[0]} ainda vai pagar ${formatBRL(appt.price || 0)}`);
+        }
+        if (after) after();
+      });
+    });
+    document.getElementById('paid-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'paid-modal') closePaidModal();
     });
 
     document.getElementById('import-file-input').addEventListener('change', (e) => {
