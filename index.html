@@ -671,8 +671,10 @@
       if (!firebaseDbRef || suppressNextCloudPush) return;
       cloudSyncStatus = 'saving';
       updateCloudStatusUI();
-      firebaseDbRef.set(buildCloudPayload())
+      const payload = buildCloudPayload();
+      firebaseDbRef.set(payload)
         .then(() => {
+          markSynced(payload);
           cloudSyncStatus = 'synced';
           updateCloudStatusUI();
         })
@@ -686,6 +688,132 @@
       if (!firebaseDbRef || suppressNextCloudPush) return;
       clearTimeout(cloudSyncTimer);
       cloudSyncTimer = setTimeout(pushToFirebaseNow, 250);
+    }
+
+    // ---- Proteção dos dados do aparelho ----
+    // Antes de os dados da nuvem substituírem os do aparelho, guardamos uma cópia automática
+    // e mantemos os itens que só existem aqui (nunca chegaram à nuvem), reenviando-os.
+    const AUTO_BACKUPS_KEY = 'eliane_copias_automaticas';
+    const SYNC_IDS_KEY = 'eliane_ids_sincronizados';
+    const MERGE_KEYS = ['clients', 'appointments', 'services'];
+
+    function snapshotLocalData() {
+      return JSON.parse(JSON.stringify({
+        services: state.services || [],
+        clients: state.clients || [],
+        appointments: state.appointments || [],
+        contactedClients: state.contactedClients || {},
+        dismissedNotifs: state.dismissedNotifs || {},
+        weeklyGoal: state.weeklyGoal
+      }));
+    }
+
+    function dataSignature(obj) {
+      return JSON.stringify({
+        c: normalizeArray(obj.clients, []),
+        a: normalizeArray(obj.appointments, []),
+        s: normalizeArray(obj.services, [])
+      });
+    }
+
+    function loadAutoBackups() {
+      try {
+        const list = JSON.parse(localStorage.getItem(AUTO_BACKUPS_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (e) { return []; }
+    }
+
+    function saveAutoBackup(reason) {
+      const data = snapshotLocalData();
+      if (data.clients.length === 0 && data.appointments.length === 0) return;
+      let list = loadAutoBackups();
+      if (list.length && dataSignature(list[0].data || {}) === dataSignature(data)) return;
+      list.unshift({ at: Date.now(), reason, data });
+      list = list.slice(0, 5);
+      while (list.length) {
+        try { localStorage.setItem(AUTO_BACKUPS_KEY, JSON.stringify(list)); return; }
+        catch (e) { list.pop(); }
+      }
+    }
+
+    function loadSyncedIds() {
+      let raw = {};
+      try { raw = JSON.parse(localStorage.getItem(SYNC_IDS_KEY) || '{}') || {}; } catch (e) {}
+      const out = {};
+      MERGE_KEYS.forEach(k => { out[k] = new Set(Array.isArray(raw[k]) ? raw[k] : []); });
+      return out;
+    }
+
+    function markSynced(obj) {
+      if (!obj) return;
+      const ids = loadSyncedIds();
+      MERGE_KEYS.forEach(k => normalizeArray(obj[k], []).forEach(item => { if (item && item.id) ids[k].add(item.id); }));
+      const out = {};
+      MERGE_KEYS.forEach(k => { out[k] = Array.from(ids[k]); });
+      try { localStorage.setItem(SYNC_IDS_KEY, JSON.stringify(out)); } catch (e) {}
+    }
+
+    function receiveCloudData(remote) {
+      const synced = loadSyncedIds();
+      const localOnly = {};
+      MERGE_KEYS.forEach(k => {
+        const remoteIds = new Set(normalizeArray(remote[k], []).filter(Boolean).map(x => x.id));
+        localOnly[k] = (state[k] || []).filter(x => x && x.id && !remoteIds.has(x.id) && !synced[k].has(x.id));
+      });
+      const localContacted = Object.assign({}, state.contactedClients || {});
+      const localDismissed = Object.assign({}, state.dismissedNotifs || {});
+
+      if (dataSignature(snapshotLocalData()) !== dataSignature(remote)) {
+        saveAutoBackup('Antes de receber os dados da nuvem');
+      }
+
+      applyCloudData(remote);
+      markSynced(remote);
+
+      const kept = localOnly.clients.length + localOnly.appointments.length + localOnly.services.length;
+      if (kept > 0) {
+        MERGE_KEYS.forEach(k => { state[k] = (state[k] || []).concat(localOnly[k]); });
+        state.contactedClients = Object.assign({}, localContacted, state.contactedClients || {});
+        state.dismissedNotifs = Object.assign({}, localDismissed, state.dismissedNotifs || {});
+        saveState();
+        if (!state.apptInlineOpen) render();
+        showToast(`${kept} ${kept === 1 ? 'item que só estava' : 'itens que só estavam'} neste aparelho ${kept === 1 ? 'foi juntado' : 'foram juntados'} à nuvem`);
+      }
+    }
+
+    function restoreAutoBackup(index) {
+      const b = loadAutoBackups()[index];
+      if (!b || !b.data) return;
+      const when = new Date(b.at).toLocaleString('pt-BR');
+      if (!window.confirm(`Restaurar a cópia de ${when}? Ela substitui os dados atuais aqui e na nuvem. Antes disso, guardo uma cópia do que está agora.`)) return;
+      saveAutoBackup('Antes de restaurar uma cópia');
+      const d = b.data;
+      if (Array.isArray(d.services) && d.services.length) state.services = d.services;
+      state.clients = Array.isArray(d.clients) ? d.clients : [];
+      state.appointments = Array.isArray(d.appointments) ? d.appointments : [];
+      state.contactedClients = d.contactedClients || {};
+      state.dismissedNotifs = d.dismissedNotifs || {};
+      if (typeof d.weeklyGoal === 'number') state.weeklyGoal = d.weeklyGoal;
+      saveState();
+      render();
+      showToast('Cópia restaurada');
+    }
+
+    function renderAutoBackupsList() {
+      const list = loadAutoBackups();
+      if (!list.length) return '<p class="text-xs text-[#8A8A8A]">Nenhuma cópia automática ainda.</p>';
+      return list.map((b, i) => {
+        const d = b.data || {};
+        const when = new Date(b.at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const nC = (d.clients || []).length, nA = (d.appointments || []).length;
+        return `<div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-[#1A1A1A]">${escapeHtml(when)}</p>
+            <p class="text-[11px] text-[#8A8A8A]">${nC} clientes, ${nA} atendimentos</p>
+          </div>
+          <button type="button" data-restore-auto="${i}" class="px-3 py-1.5 rounded-full bg-[#F5F3F0] text-[#1A1A1A] font-medium text-xs hover:opacity-80 shrink-0">Restaurar</button>
+        </div>`;
+      }).join('');
     }
 
     function applyCloudData(remote) {
@@ -769,7 +897,7 @@
           updateCloudStatusUI();
           return;
         }
-        applyCloudData(remote);
+        receiveCloudData(remote);
         updateCloudStatusUI();
       }, () => {
         cloudSyncStatus = 'error';
@@ -778,7 +906,11 @@
     }
 
     function clearLocalData() {
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(AUTO_BACKUPS_KEY);
+        localStorage.removeItem(SYNC_IDS_KEY);
+      } catch (e) {}
       state.isLoggedIn = false;
       state.clients = [];
       state.appointments = [];
@@ -2821,6 +2953,11 @@
                 Restaurar
               </button>
             </div>
+            <div class="pt-2 border-t border-[#F0ECE6] space-y-2">
+              <p class="text-xs font-medium text-[#1A1A1A]">Cópias automáticas deste aparelho</p>
+              <p class="text-[11px] text-[#8A8A8A]">Guardadas antes de os dados da nuvem substituírem os daqui.</p>
+              ${renderAutoBackupsList()}
+            </div>
           </div>
         </div>
       `;
@@ -3410,6 +3547,10 @@
         });
       }
 
+      document.querySelectorAll('[data-restore-auto]').forEach(btn => {
+        btn.addEventListener('click', () => restoreAutoBackup(Number(btn.dataset.restoreAuto)));
+      });
+
       const exportBtn = document.getElementById('export-backup-btn');
       if (exportBtn) {
         exportBtn.addEventListener('click', () => {
@@ -3438,7 +3579,7 @@
 
     // Static listeners
     function openConfirmForget() {
-      if (!window.confirm('Esquecer este aparelho? Ele vai pedir a senha de novo e os dados salvos nele serão apagados (continuam na nuvem).')) return;
+      if (!window.confirm('Esquecer este aparelho? Ele vai pedir a senha de novo e os dados salvos nele serão apagados, inclusive as cópias automáticas. O que já foi para a nuvem continua lá. Se tiver dúvida, toque antes em Exportar.')) return;
       stopDbSync();
       clearLocalData();
       if (firebaseAuth) {
