@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Eliane • Agenda & Ganhos</title>
-  <meta name="theme-color" content="#F5F3F0" />
+  <meta name="theme-color" content="#F2F2F7" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="application-name" content="Eliane" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Eliane" />
@@ -15,9 +16,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     html, body {
       touch-action: manipulation;
@@ -25,7 +23,7 @@
       -webkit-text-size-adjust: 100%;
     }
     body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, system-ui, sans-serif;
       background-color: #F5F3F0;
       color: #1A1A1A;
       -webkit-tap-highlight-color: transparent;
@@ -71,6 +69,322 @@
     .no-scrollbar {
       -ms-overflow-style: none;
       scrollbar-width: none;
+    }
+  </style>
+  <style id="ios-design-system">
+    /* Design system no estilo iOS: cores, tipografia, superfícies, vidro e movimento.
+       Só muda a aparência; nenhuma função depende destas regras. */
+    :root {
+      --ios-bg: #F2F2F7;
+      --ios-card: #FFFFFF;
+      --ios-label: #1C1C1E;
+      --ios-label-2: #8A8A8E;
+      --ios-label-3: #6C6C70;
+      --ios-separator: rgba(60, 60, 67, 0.14);
+      --ios-fill: rgba(118, 118, 128, 0.12);
+      --ios-accent: #007AFF;
+      --ios-blue: #007AFF;
+      --ios-orange: #FF9500;
+      --ios-green: #34C759;
+      --ios-red: #FF3B30;
+      --ios-tint-blue: #DCE9FD;
+      --ios-tint-orange: #FFF0D6;
+      --ios-tint-green: #DDF4E2;
+      --ios-tint-purple: #ECE6FA;
+      --ios-tint-red: #FFE2E0;
+      --ios-ease: cubic-bezier(0.32, 0.72, 0, 1);
+      --ios-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ios-ease-in: cubic-bezier(0.4, 0, 1, 1);
+      --ios-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, system-ui, sans-serif;
+    }
+
+    html body {
+      font-family: var(--ios-font);
+      background-color: var(--ios-bg);
+      color: var(--ios-label);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      letter-spacing: -0.005em;
+    }
+
+    /* ---------- Cores (mantendo o significado de cada uma) ---------- */
+    html .bg-\[\#F5F3F0\] { background-color: var(--ios-bg); }
+    html .bg-\[\#F5F3F0\]\/90 { background-color: rgba(242, 242, 247, 0.72); }
+    html .hover\:bg-\[\#F5F3F0\]:hover { background-color: #E9E9EE; }
+    html .bg-\[\#EAE7E1\] { background-color: #E5E5EA; }
+    html .border-\[\#EAE7E1\] { border-color: var(--ios-separator); }
+    html .border-\[\#1A1A1A\]\/10 { border-color: var(--ios-separator); }
+
+    html .text-\[\#1A1A1A\], html .hover\:text-\[\#1A1A1A\]:hover { color: var(--ios-label); }
+    html .text-\[\#8A8A8A\] { color: var(--ios-label-2); }
+    html .text-\[\#6E6E6E\], html .text-\[\#5E586B\] { color: var(--ios-label-3); }
+    html .text-\[\#5A677D\] { color: #3D5A86; }
+    html .text-\[\#7D7052\] { color: #9A5800; }
+    html .text-\[\#5C6949\], html .text-\[\#4E5A3E\], html .text-\[\#6B7D54\] { color: #1F7A3A; }
+    html .text-\[\#842029\] { color: #D70015; }
+
+    /* Salão da Belê = azul, Em casa = laranja, verde = dinheiro e resumo, lilás = perfil */
+    html .bg-\[\#CFDCF2\] { background-color: var(--ios-tint-blue); }
+    html .bg-\[\#CFDCF2\]\/75 { background-color: rgba(220, 233, 253, 0.8); }
+    html .bg-\[\#BFCFE9\] { background-color: #C8DBFB; }
+    html .bg-\[\#F6EBD0\], html .hover\:bg-\[\#F6EBD0\]:hover { background-color: var(--ios-tint-orange); }
+    html .bg-\[\#F6EBD0\]\/85 { background-color: rgba(255, 240, 214, 0.9); }
+    html .bg-\[\#F6EBD0\]\/75 { background-color: rgba(255, 240, 214, 0.8); }
+    html .bg-\[\#DDE8CC\] { background-color: var(--ios-tint-green); }
+    html .bg-\[\#E4DAF0\] { background-color: var(--ios-tint-purple); }
+    html .bg-\[\#D5C7E8\] { background-color: #E0D6F7; }
+    html .bg-\[\#F8D7DA\] { background-color: var(--ios-tint-red); }
+    html .bg-\[\#6882AD\] { background-color: var(--ios-blue); }
+    html .bg-\[\#6882AD\]\/55 { background-color: rgba(0, 122, 255, 0.5); }
+    html .border-\[\#6882AD\] { border-color: var(--ios-blue); }
+    html .bg-\[\#B89B5E\], html .bg-\[\#A3884D\] { background-color: var(--ios-orange); }
+    html .bg-\[\#A3884D\]\/55 { background-color: rgba(255, 149, 0, 0.5); }
+    html .border-\[\#A3884D\] { border-color: var(--ios-orange); }
+    html .bg-\[\#6B7D54\] { background-color: var(--ios-green); }
+
+    /* Ações principais e itens selecionados: azul do sistema */
+    html .bg-\[\#1A1A1A\] { background-color: var(--ios-accent); }
+    html .bg-\[\#1A1A1A\]\/35 { background-color: rgba(0, 0, 0, 0.28); }
+
+    /* ---------- Tipografia ---------- */
+    html h1.font-light, html h1 span.font-light, html h1 span.font-normal { font-weight: 700; letter-spacing: -0.025em; }
+    #header-title { font-size: 28px; letter-spacing: -0.025em; }
+    #header-title .font-light:first-child:not(:last-child) { color: var(--ios-label-2); font-weight: 600; }
+    html span.font-light, html p.font-light {
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    html .font-semibold, html .tabular { font-variant-numeric: tabular-nums; }
+    html h2.text-xl { font-weight: 700; letter-spacing: -0.02em; }
+
+    /* ---------- Superfícies ---------- */
+    html .soft-card {
+      border-radius: 24px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 10px 28px -16px rgba(0, 0, 0, 0.14);
+    }
+    html .soft-card-white {
+      background-color: var(--ios-card);
+      border-radius: 22px;
+      box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 26px -16px rgba(0, 0, 0, 0.14);
+    }
+    html .soft-mini {
+      background-color: rgba(255, 255, 255, 0.72);
+      border-radius: 15px;
+      box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.7);
+    }
+    html .icon-circle-white {
+      background-color: rgba(255, 255, 255, 0.8);
+      -webkit-backdrop-filter: blur(12px) saturate(160%);
+      backdrop-filter: blur(12px) saturate(160%);
+      box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+      color: var(--ios-label);
+    }
+    html .shadow-2xl { box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.6) inset, 0 24px 60px -18px rgba(0, 0, 0, 0.28); }
+
+    /* Ícones: mesma espessura em todo o app */
+    svg.lucide { stroke-width: 1.75; }
+
+    /* ---------- Campos ---------- */
+    html :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+      border-radius: 12px;
+      transition: box-shadow 0.2s var(--ios-ease-out), background-color 0.2s var(--ios-ease-out);
+      caret-color: var(--ios-accent);
+    }
+    html :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus {
+      background-color: #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(0, 122, 255, 0.55), 0 0 0 4px rgba(0, 122, 255, 0.14);
+    }
+    html ::placeholder { color: rgba(60, 60, 67, 0.35); }
+
+    /* Caixas de marcar viram chaves no estilo iPhone */
+    html input[type="checkbox"]:not(.__ios) {
+      -webkit-appearance: none;
+      appearance: none;
+      position: relative;
+      width: 46px;
+      height: 28px;
+      border-radius: 999px;
+      background-color: rgba(120, 120, 128, 0.18);
+      cursor: pointer;
+      transition: background-color 0.25s var(--ios-ease);
+      flex-shrink: 0;
+      outline: none;
+    }
+    html input[type="checkbox"]:not(.__ios)::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+      transition: translate 0.32s var(--ios-ease);
+    }
+    html input[type="checkbox"]:not(.__ios):checked { background-color: var(--ios-green); }
+    html input[type="checkbox"]:not(.__ios):checked::before { translate: 18px 0; }
+    html input[type="checkbox"]:not(.__ios):focus-visible { box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.3); }
+    html input[type="radio"] { accent-color: var(--ios-accent); }
+
+    /* ---------- Botões: retorno ao toque ---------- */
+    html button:not(.__ios) {
+      transition-property: color, background-color, border-color, opacity, box-shadow, transform, scale, filter;
+      transition-duration: 0.22s;
+      transition-timing-function: var(--ios-ease-out);
+      -webkit-tap-highlight-color: transparent;
+    }
+    html button:not(:disabled):not([class*="active:scale"]):active { scale: 0.97; transition-duration: 0.08s; }
+    html button:disabled { opacity: 0.45; }
+    html button.bg-\[\#1A1A1A\] { box-shadow: 0 1px 2px rgba(0, 122, 255, 0.18); }
+
+    /* ---------- Cabeçalho e barra de abas em vidro ---------- */
+    html header.sticky {
+      background-color: rgba(242, 242, 247, 0.72);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(20px) saturate(180%);
+      box-shadow: 0 0.5px 0 rgba(0, 0, 0, 0);
+      transition: box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+    html header.sticky.is-scrolled {
+      background-color: rgba(249, 249, 251, 0.78);
+      box-shadow: 0 0.5px 0 rgba(0, 0, 0, 0.12);
+    }
+    html .soft-nav-pill {
+      background-color: rgba(255, 255, 255, 0.66);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.07), inset 0 0.5px 0 rgba(255, 255, 255, 0.9), 0 12px 32px -12px rgba(0, 0, 0, 0.22);
+    }
+    .nav-btn { position: relative; z-index: 1; }
+    .nav-indicator {
+      position: absolute;
+      left: 0;
+      top: 0;
+      border-radius: 999px;
+      background-color: rgba(118, 118, 128, 0.14);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: translate 0.48s var(--ios-ease), width 0.48s var(--ios-ease), height 0.48s var(--ios-ease), opacity 0.25s ease;
+    }
+    .nav-indicator.is-ready { opacity: 1; }
+    html .nav-icon-wrap { color: rgba(60, 60, 67, 0.72); }
+    html .nav-icon-wrap.bg-\[\#1A1A1A\] { background-color: transparent; color: var(--ios-accent); }
+    html .nav-icon-wrap svg { transition: scale 0.3s var(--ios-ease); }
+    html .nav-icon-wrap.bg-\[\#1A1A1A\] svg { scale: 1.08; }
+    html .nav-btn .nav-label { color: rgba(60, 60, 67, 0.72); transition: color 0.25s ease; }
+    html .nav-btn .nav-label.font-semibold { color: var(--ios-accent); }
+    html .nav-btn:active { scale: 0.92; }
+
+    /* Aviso rápido em vidro escuro */
+    html #toast {
+      background-color: rgba(28, 28, 30, 0.82);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(20px) saturate(180%);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.35);
+      transition: none;
+    }
+
+    /* =====================================================
+       Movimento: curvas e tempos no estilo iOS (200 a 400 ms)
+       ===================================================== */
+    @keyframes ios-fade-in { from { opacity: 0; } }
+    @keyframes ios-fade-out { to { opacity: 0; } }
+    @keyframes ios-sheet-in { from { opacity: 0; translate: 0 36px; scale: 0.96; } }
+    @keyframes ios-sheet-out { to { opacity: 0; translate: 0 28px; scale: 0.97; } }
+    @keyframes ios-pop-in { from { opacity: 0; scale: 0.92; } }
+    @keyframes ios-pop-out { to { opacity: 0; scale: 0.94; } }
+    @keyframes ios-drop-in { from { opacity: 0; translate: 0 -8px; scale: 0.97; } }
+    @keyframes ios-drop-out { to { opacity: 0; translate: 0 -6px; scale: 0.97; } }
+    @keyframes ios-rise-in { from { opacity: 0; translate: 0 10px; scale: 0.985; } }
+    @keyframes ios-view-in-fwd { from { opacity: 0; translate: 36px 0; scale: 0.985; } }
+    @keyframes ios-view-in-back { from { opacity: 0; translate: -36px 0; scale: 0.985; } }
+    @keyframes ios-view-out-fwd { to { opacity: 0; translate: -44px 0; scale: 0.97; } }
+    @keyframes ios-view-out-back { to { opacity: 0; translate: 44px 0; scale: 0.97; } }
+    @keyframes ios-screen-in { from { opacity: 0; translate: 0 14px; scale: 0.97; } }
+    @keyframes ios-screen-out { to { opacity: 0; scale: 1.04; } }
+    @keyframes ios-nav-in { from { opacity: 0; translate: 0 18px; } }
+    @keyframes ios-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+    /* Janelas (modais): fundo escurece, painel sobe com leve escala */
+    .ios-modal.flex { animation: ios-fade-in 0.3s var(--ios-ease-out) both; }
+    .ios-modal.flex > .ios-sheet { animation: ios-sheet-in 0.4s var(--ios-ease) both; will-change: translate, scale, opacity; }
+    #confirm-modal.flex > .ios-sheet { animation-name: ios-pop-in; animation-duration: 0.32s; }
+    @media (min-width: 640px) {
+      .ios-modal.flex > .ios-sheet { animation-name: ios-pop-in; animation-duration: 0.34s; }
+    }
+    .ios-modal.is-leaving { animation: ios-fade-out 0.26s var(--ios-ease-out) both; pointer-events: none; }
+    .ios-modal.is-leaving > .ios-sheet { animation: ios-sheet-out 0.26s var(--ios-ease-in) both; }
+    #confirm-modal.is-leaving > .ios-sheet { animation-name: ios-pop-out; }
+    @media (min-width: 640px) {
+      .ios-modal.is-leaving > .ios-sheet { animation-name: ios-pop-out; }
+    }
+
+    /* Aviso rápido */
+    #toast:not(.hidden) { animation: ios-drop-in 0.36s var(--ios-ease) both; }
+    #toast.is-leaving { animation: ios-drop-out 0.24s var(--ios-ease-in) both; }
+
+    /* Listas de sugestão (menus) */
+    .ios-menu { transform-origin: top center; }
+    .ios-menu:not(.hidden) { animation: ios-drop-in 0.24s var(--ios-ease) both; }
+    .ios-menu.is-leaving { animation: ios-drop-out 0.18s var(--ios-ease-in) both; pointer-events: none; }
+
+    /* Partes do formulário que aparecem e somem */
+    .ios-reveal:not(.hidden) { animation: ios-rise-in 0.3s var(--ios-ease) both; }
+    .ios-reveal.is-leaving { animation: ios-drop-out 0.18s var(--ios-ease-in) both; pointer-events: none; }
+
+    /* Troca de abas: a tela antiga sai e a nova entra, sem piscar */
+    .view-ghost {
+      position: fixed !important;
+      margin: 0 !important;
+      pointer-events: none !important;
+      z-index: 9 !important;
+      overflow: hidden;
+      will-change: translate, scale, opacity;
+    }
+    .view-ghost.out-fwd { animation: ios-view-out-fwd 0.34s var(--ios-ease) both; }
+    .view-ghost.out-back { animation: ios-view-out-back 0.34s var(--ios-ease) both; }
+    .view-ghost.out-screen { animation: ios-screen-out 0.36s var(--ios-ease) both; }
+    #app-main.view-in-fwd > * { animation: ios-view-in-fwd 0.42s var(--ios-ease) both; }
+    #app-main.view-in-back > * { animation: ios-view-in-back 0.42s var(--ios-ease) both; }
+    #app-main.view-in-fwd > :nth-child(2), #app-main.view-in-back > :nth-child(2) { animation-delay: 0.03s; }
+    #app-main.view-in-fwd > :nth-child(3), #app-main.view-in-back > :nth-child(3) { animation-delay: 0.06s; }
+    #app-main.view-in-fwd > :nth-child(4), #app-main.view-in-back > :nth-child(4) { animation-delay: 0.09s; }
+    #app-main.view-in-fwd > :nth-child(n+5), #app-main.view-in-back > :nth-child(n+5) { animation-delay: 0.12s; }
+    #app-main:is(.view-in-fwd, .view-in-back) .ios-chart-line { stroke-dasharray: 1; animation: ios-draw 0.9s var(--ios-ease-out) 0.12s both; }
+
+    /* Entrada no app depois da senha */
+    #app-shell.screen-enter > header,
+    #app-shell.screen-enter > main { animation: ios-screen-in 0.46s var(--ios-ease) both; }
+    #app-shell.screen-enter > main { animation-delay: 0.05s; }
+    #app-shell.screen-enter > nav { animation: ios-nav-in 0.5s var(--ios-ease) 0.1s both; }
+    #welcome-screen.screen-enter > * { animation: ios-screen-in 0.42s var(--ios-ease) both; }
+
+    /* Cards que abrem e fecham */
+    .ios-expand-enter { animation: ios-rise-in 0.36s var(--ios-ease) both; transform-origin: top center; }
+    .ios-content-fade > * { animation: ios-fade-in 0.3s var(--ios-ease-out) 0.05s both; }
+    .ios-collapsing {
+      overflow: hidden !important;
+      opacity: 0;
+      scale: 0.985;
+      transition: height 0.3s var(--ios-ease), padding 0.3s var(--ios-ease), margin 0.3s var(--ios-ease), opacity 0.2s ease, scale 0.3s var(--ios-ease) !important;
+      pointer-events: none;
+    }
+    #notifications-modal-body.ios-swap-fwd > * { animation: ios-view-in-fwd 0.32s var(--ios-ease) both; }
+    #notifications-modal-body.ios-swap-back > * { animation: ios-view-in-back 0.32s var(--ios-ease) both; }
+
+    /* Quem pediu menos movimento no aparelho vê tudo sem animação */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
@@ -181,8 +495,8 @@
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden max-w-xs w-[90%] rounded-full bg-[#1A1A1A] text-white px-4 py-2.5 text-xs font-medium shadow-lg text-center transition-all"></div>
 
   <!-- Modal: Central Completa de Notificações & Trazer Clientes de Volta -->
-  <div id="notifications-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#1A1A1A]/35 backdrop-blur-xs p-0 sm:p-4">
-    <div class="w-full max-w-md bg-[#F5F3F0] rounded-t-[30px] sm:rounded-[30px] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+  <div id="notifications-modal" class="ios-modal fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#1A1A1A]/35 backdrop-blur-xs p-0 sm:p-4">
+    <div class="ios-sheet w-full max-w-md bg-[#F5F3F0] rounded-t-[30px] sm:rounded-[30px] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
       <div class="px-5 pt-5 pb-3 flex items-center justify-between">
         <div>
           <h2 class="text-xl font-normal text-[#1A1A1A]">Notificações</h2>
@@ -208,8 +522,8 @@
   </div>
 
   <!-- Modal: Editar / Novo Serviço -->
-  <div id="service-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#1A1A1A]/35 backdrop-blur-xs p-0 sm:p-4">
-    <div class="w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+  <div id="service-modal" class="ios-modal fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#1A1A1A]/35 backdrop-blur-xs p-0 sm:p-4">
+    <div class="ios-sheet w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h2 id="service-modal-title" class="text-lg font-medium text-[#1A1A1A]">Editar serviço</h2>
         <button type="button" id="close-service-modal" class="h-8 w-8 rounded-full bg-[#F5F3F0] text-[#1A1A1A] flex items-center justify-center">
@@ -241,7 +555,7 @@
               <span class="text-xs font-medium text-[#1A1A1A]">Oferece no salão</span>
             </label>
           </div>
-          <div id="bele-price-wrap">
+          <div id="bele-price-wrap" class="ios-reveal">
             <label for="bele-price" class="block text-xs font-medium text-[#5A677D] mb-1">Preço no Salão da Belê (R$)</label>
             <input type="text" inputmode="decimal" id="bele-price" placeholder="0,00" class="w-full rounded-2xl bg-white px-3.5 py-2 font-medium text-[#1A1A1A] outline-none" />
           </div>
@@ -258,7 +572,7 @@
               <span class="text-xs font-medium text-[#1A1A1A]">Oferece em casa</span>
             </label>
           </div>
-          <div id="casa-price-wrap">
+          <div id="casa-price-wrap" class="ios-reveal">
             <label for="casa-price" class="block text-xs font-medium text-[#7D7052] mb-1">Preço em casa (R$)</label>
             <input type="text" inputmode="decimal" id="casa-price" placeholder="0,00" class="w-full rounded-2xl bg-white px-3.5 py-2 font-medium text-[#1A1A1A] outline-none" />
           </div>
@@ -277,8 +591,8 @@
   </div>
 
   <!-- Modal: Nova / Editar Cliente -->
-  <div id="client-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#1A1A1A]/35 backdrop-blur-xs p-0 sm:p-4">
-    <div class="w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-4 shadow-2xl space-y-2.5 max-h-[90vh] overflow-y-auto">
+  <div id="client-modal" class="ios-modal fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#1A1A1A]/35 backdrop-blur-xs p-0 sm:p-4">
+    <div class="ios-sheet w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-4 shadow-2xl space-y-2.5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h2 id="client-modal-title" class="text-base font-medium text-[#1A1A1A]">Nova cliente</h2>
         <button type="button" id="close-client-modal" class="h-7 w-7 rounded-full bg-[#F5F3F0] text-[#1A1A1A] flex items-center justify-center">
@@ -332,8 +646,8 @@
   </div>
 
   <!-- Modal: Ação para Agendamento Atrasado -->
-  <div id="overdue-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#1A1A1A]/35 backdrop-blur-xs p-0 sm:p-4">
-    <div class="w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-5 shadow-2xl space-y-4">
+  <div id="overdue-modal" class="ios-modal fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#1A1A1A]/35 backdrop-blur-xs p-0 sm:p-4">
+    <div class="ios-sheet w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <span class="inline-block text-[10px] font-semibold uppercase tracking-wider text-[#7D7052] bg-[#F6EBD0] px-3 py-1 rounded-full">Atendimento atrasado</span>
@@ -359,8 +673,8 @@
   </div>
 
   <!-- Modal: Confirmação Genérica -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1A1A1A]/35 backdrop-blur-xs p-4">
-    <div class="w-full max-w-sm bg-white rounded-[28px] p-5 shadow-2xl space-y-4">
+  <div id="confirm-modal" class="ios-modal fixed inset-0 z-50 hidden items-center justify-center bg-[#1A1A1A]/35 backdrop-blur-xs p-4">
+    <div class="ios-sheet w-full max-w-sm bg-white rounded-[28px] p-5 shadow-2xl space-y-4">
       <div class="space-y-1.5">
         <h3 id="confirm-title" class="text-lg font-medium text-[#1A1A1A]">Confirmar ação</h3>
         <p id="confirm-message" class="text-sm text-[#8A8A8A]"></p>
@@ -1105,13 +1419,161 @@
         .replace(/"/g, '&quot;');
     }
 
+    // ---------- Movimento no estilo iOS ----------
+    const MOTION_MS = { fast: 180, base: 260, slow: 360 };
+    const TAB_ORDER = ['inicio', 'clientes', 'ganhos', 'opcoes'];
+
+    function motionAllowed() {
+      try {
+        return typeof window.matchMedia === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Mostra um elemento escondido; a animação de entrada vem do CSS
+    function animShow(el, displayClass) {
+      if (!el) return;
+      clearTimeout(el._animHideTimer);
+      el._animHideTimer = null;
+      el.classList.remove('is-leaving');
+      el.classList.remove('hidden');
+      if (displayClass) el.classList.add(displayClass);
+    }
+
+    // Esconde com animação de saída e só depois tira da tela
+    function animHide(el, displayClass, ms) {
+      if (!el) return;
+      const finish = () => {
+        clearTimeout(el._animHideTimer);
+        el._animHideTimer = null;
+        el.classList.remove('is-leaving');
+        el.classList.add('hidden');
+        if (displayClass) el.classList.remove(displayClass);
+      };
+      if (el.classList.contains('hidden')) { finish(); return; }
+      if (!motionAllowed()) { finish(); return; }
+      if (el._animHideTimer) return;
+      el.classList.add('is-leaving');
+      el._animHideTimer = setTimeout(finish, ms || MOTION_MS.base);
+    }
+
+    function animToggle(el, show, displayClass) {
+      if (show) animShow(el, displayClass);
+      else animHide(el, displayClass, MOTION_MS.fast);
+    }
+
+    // Cópia visual (sem ids) de uma área, presa na tela, para animar a saída
+    function makeGhost(el) {
+      if (!el || !motionAllowed()) return null;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      const ghost = el.cloneNode(true);
+      ghost.removeAttribute('id');
+      ghost.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+      ghost.classList.remove('view-in-fwd', 'view-in-back', 'screen-enter', 'hidden');
+      ghost.classList.add('view-ghost');
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.style.top = rect.top + 'px';
+      ghost.style.left = rect.left + 'px';
+      ghost.style.width = rect.width + 'px';
+      ghost.style.height = Math.min(rect.height, window.innerHeight - rect.top + 40) + 'px';
+      return ghost;
+    }
+
+    function playGhost(ghost, cls) {
+      if (!ghost) return;
+      document.querySelectorAll('.view-ghost').forEach(g => g.remove());
+      ghost.classList.add(cls);
+      document.body.appendChild(ghost);
+      const remove = () => ghost.remove();
+      ghost.addEventListener('animationend', remove, { once: true });
+      setTimeout(remove, 520);
+    }
+
+    function playEnter(el, cls, ms) {
+      if (!el) return;
+      el.classList.remove('view-in-fwd', 'view-in-back', 'screen-enter', 'ios-content-fade', 'ios-expand-enter');
+      void el.offsetWidth;
+      el.classList.add(cls);
+      clearTimeout(el._enterTimer);
+      el._enterTimer = setTimeout(() => el.classList.remove(cls), ms || 700);
+    }
+
+    // Altura sobe ou desce suavemente entre o tamanho antigo e o novo
+    function animateHeightFrom(el, fromH) {
+      if (!el || !motionAllowed()) return;
+      const toH = el.offsetHeight;
+      if (Math.abs(toH - fromH) < 2) return;
+      el.style.height = fromH + 'px';
+      el.style.overflow = 'hidden';
+      void el.offsetHeight;
+      el.style.transition = 'height ' + MOTION_MS.slow + 'ms cubic-bezier(0.32, 0.72, 0, 1)';
+      el.style.height = toH + 'px';
+      let cleaned = false;
+      const done = () => {
+        if (cleaned) return;
+        cleaned = true;
+        el.style.height = '';
+        el.style.overflow = '';
+        el.style.transition = '';
+      };
+      el.addEventListener('transitionend', (e) => { if (e.target === el && e.propertyName === 'height') done(); });
+      setTimeout(done, MOTION_MS.slow + 140);
+    }
+
+    // Recolhe um card antes de ele sair, depois segue com a ação
+    function collapseThen(el, fn) {
+      if (!el || !el.isConnected || !motionAllowed()) { fn(); return; }
+      if (el._collapsing) return;
+      el._collapsing = true;
+      el.style.height = el.offsetHeight + 'px';
+      void el.offsetHeight;
+      el.classList.add('ios-collapsing');
+      el.style.height = '0px';
+      el.style.paddingTop = '0px';
+      el.style.paddingBottom = '0px';
+      el.style.marginTop = '0px';
+      setTimeout(fn, MOTION_MS.base + 20);
+    }
+
+    // Pílula de vidro que desliza até a aba ativa
+    function positionNavIndicator() {
+      const active = document.querySelector('.nav-btn[data-tab="' + (state.activeTab === 'agenda' ? 'inicio' : state.activeTab) + '"]');
+      if (!active || !active.parentElement) return;
+      const bar = active.parentElement;
+      let ind = bar.querySelector('.nav-indicator');
+      if (!ind) {
+        ind = document.createElement('span');
+        ind.className = 'nav-indicator';
+        ind.setAttribute('aria-hidden', 'true');
+        bar.style.position = 'relative';
+        bar.insertBefore(ind, bar.firstChild);
+      }
+      if (!active.offsetWidth) return;
+      const firstPlacement = !ind.classList.contains('is-ready');
+      if (firstPlacement) ind.style.transition = 'none';
+      ind.style.width = active.offsetWidth + 'px';
+      ind.style.height = active.offsetHeight + 'px';
+      ind.style.translate = active.offsetLeft + 'px ' + active.offsetTop + 'px';
+      if (firstPlacement) {
+        void ind.offsetWidth;
+        ind.style.transition = '';
+        ind.classList.add('is-ready');
+      }
+    }
+
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
-      toast.classList.remove('hidden');
+      if (!toast.classList.contains('hidden') && !toast.classList.contains('is-leaving')) {
+        toast.classList.add('hidden');
+        void toast.offsetWidth;
+      }
+      animShow(toast);
       clearTimeout(toast._timer);
       toast._timer = setTimeout(() => {
-        toast.classList.add('hidden');
+        animHide(toast, null, 240);
       }, 2800);
     }
 
@@ -1120,14 +1582,12 @@
       document.getElementById('confirm-message').textContent = message;
       pendingConfirmCallback = onConfirm;
       const modal = document.getElementById('confirm-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      animShow(modal, 'flex');
     }
 
     function closeConfirm() {
       const modal = document.getElementById('confirm-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      animHide(modal, 'flex', MOTION_MS.base);
       pendingConfirmCallback = null;
     }
 
@@ -1186,13 +1646,13 @@
       const axisHtml = showAxis && labels && labels.length > 0
         ? labels.map((lbl, i) => {
             const x = labels.length === 1 ? padX + plotW / 2 : padX + (i / (labels.length - 1)) * plotW;
-            return `<text x="${x.toFixed(1)}" y="${height - 4}" text-anchor="middle" font-size="9" fill="#8A8A8A" font-family="Plus Jakarta Sans, sans-serif">${escapeHtml(lbl)}</text>`;
+            return `<text x="${x.toFixed(1)}" y="${height - 4}" text-anchor="middle" font-size="9" fill="#8A8A8A" font-family="-apple-system, BlinkMacSystemFont, system-ui, sans-serif">${escapeHtml(lbl)}</text>`;
           }).join('')
         : '';
 
       return `
         <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto overflow-visible" aria-hidden="true">
-          <path d="${pathD}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path class="ios-chart-line" pathLength="1" d="${pathD}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
           <circle cx="${dotPt.x.toFixed(1)}" cy="${dotPt.y.toFixed(1)}" r="4.5" fill="#FFFFFF" stroke="${strokeColor}" stroke-width="2.2" />
           ${axisHtml}
         </svg>
@@ -1785,6 +2245,7 @@
           label.classList.toggle('text-[#5E586B]', !isActive);
         }
       });
+      positionNavIndicator();
     }
 
     function renderMonthCalendar(selectedDate, accentMode = null) {
@@ -2097,14 +2558,14 @@
               <label for="appt-client-name" class="block text-[11px] font-medium text-[#8A8A8A] mb-0.5">Cliente</label>
               <input type="hidden" id="appt-client-id" value="${escapeHtml(d.clientId || '')}" />
               <input type="text" id="appt-client-name" required autocomplete="off" value="${escapeHtml(d.clientName || '')}" placeholder="Digite o nome da cliente" class="w-full rounded-2xl bg-[#F5F3F0] px-3 py-1.5 text-[#1A1A1A] outline-none" />
-              <div id="appt-client-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-2xl shadow-lg border border-[#EAE7E1] max-h-36 overflow-y-auto p-1 space-y-0.5"></div>
+              <div id="appt-client-suggestions" class="ios-menu hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-2xl shadow-lg border border-[#EAE7E1] max-h-36 overflow-y-auto p-1 space-y-0.5"></div>
             </div>
 
             <div class="relative">
               <label for="appt-service-input" class="block text-[11px] font-medium text-[#8A8A8A] mb-0.5">Serviços</label>
               <div id="appt-selected-services" class="flex flex-wrap gap-1.5 mb-1.5 empty:hidden"></div>
               <input type="text" id="appt-service-input" autocomplete="off" placeholder="Digite o serviço (ex: Manicure)" class="w-full rounded-2xl bg-[#F5F3F0] px-3 py-1.5 text-[#1A1A1A] outline-none" />
-              <div id="appt-service-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-2xl shadow-lg border border-[#EAE7E1] max-h-40 overflow-y-auto p-1 space-y-0.5"></div>
+              <div id="appt-service-suggestions" class="ios-menu hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-2xl shadow-lg border border-[#EAE7E1] max-h-40 overflow-y-auto p-1 space-y-0.5"></div>
             </div>
 
             <div>
@@ -2133,13 +2594,13 @@
                 <span id="appt-payment-rule-badge" class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#CFDCF2] text-[#1A1A1A]">Salão: sempre pago</span>
               </div>
 
-              <div id="appt-paid-toggle-wrap" class="hidden grid grid-cols-2 gap-1.5">
+              <div id="appt-paid-toggle-wrap" class="ios-reveal hidden grid grid-cols-2 gap-1.5">
                 <button type="button" data-paid="true" class="appt-paid-btn py-1.5 rounded-xl text-xs font-semibold transition">Pago</button>
                 <button type="button" data-paid="false" class="appt-paid-btn py-1.5 rounded-xl text-xs font-semibold transition">Pendente</button>
               </div>
               <input type="hidden" id="appt-is-paid" value="${d.isPaid ? 'true' : 'false'}" />
 
-              <div id="appt-method-wrap" class="grid grid-cols-3 gap-1.5">
+              <div id="appt-method-wrap" class="ios-reveal grid grid-cols-3 gap-1.5">
                 <button type="button" data-method="pix" class="appt-method-btn py-1.5 rounded-xl text-xs font-semibold transition">Pix</button>
                 <button type="button" data-method="dinheiro" class="appt-method-btn py-1.5 rounded-xl text-xs font-semibold transition">Dinheiro</button>
                 <button type="button" data-method="cartao" class="appt-method-btn py-1.5 rounded-xl text-xs font-semibold transition">Cartão</button>
@@ -2183,7 +2644,7 @@
         const dayList = computeDaySplits(dStr).filter(a => !state.workMode || a.location === state.workMode);
         last7Days.push(summarizeAppointments(dayList).receivedEliane);
       }
-      const sparklineSvg = buildSmoothSvgChart(last7Days, null, '#6B7D54', 96, 32, false);
+      const sparklineSvg = buildSmoothSvgChart(last7Days, null, '#34C759', 96, 32, false);
       const todayParts = formatBRLParts(todaySum.receivedEliane);
 
       const summaryCard = `
@@ -2552,14 +3013,12 @@
     function openNotificationsModal() {
       const modal = document.getElementById('notifications-modal');
       renderNotificationsModalContent();
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      animShow(modal, 'flex');
     }
 
     function closeNotificationsModal() {
       const modal = document.getElementById('notifications-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      animHide(modal, 'flex', MOTION_MS.base);
     }
 
     function attachNotificationActionListeners(container) {
@@ -2733,7 +3192,7 @@
         chartValues = sums;
       }
 
-      const mainChartSvg = buildSmoothSvgChart(chartValues, chartLabels, '#6882AD', 290, 64, true);
+      const mainChartSvg = buildSmoothSvgChart(chartValues, chartLabels, '#007AFF', 290, 64, true);
       const totalParts = formatBRLParts(sum.producedEliane);
       const periodTitles = { hoje: 'Hoje', semana: 'Semana', mes: 'Mês' };
 
@@ -2963,11 +3422,23 @@
       `;
     }
 
+    let lastRenderView = null;
+
     function render() {
       const welcomeEl = document.getElementById('welcome-screen');
       const appShellEl = document.getElementById('app-shell');
+      const prevView = lastRenderView;
+      const nextView = {
+        authed: !!authUser,
+        tab: state.activeTab === 'agenda' ? 'inicio' : state.activeTab,
+        workMode: state.workMode || null,
+        calendar: !!state.calendarExpanded,
+        inline: !!state.apptInlineOpen
+      };
+      lastRenderView = nextView;
 
       if (!authUser) {
+        if (prevView && prevView.authed && motionAllowed()) playEnter(welcomeEl, 'screen-enter', 700);
         welcomeEl.classList.remove('hidden');
         appShellEl.classList.add('hidden');
         const showLogin = authReady && !authUser;
@@ -2978,6 +3449,8 @@
         return;
       }
 
+      const enteringApp = !prevView || !prevView.authed;
+      const welcomeGhost = enteringApp && prevView && !welcomeEl.classList.contains('hidden') ? makeGhost(welcomeEl) : null;
       welcomeEl.classList.add('hidden');
       appShellEl.classList.remove('hidden');
       setTimeout(paintAvatars, 0);
@@ -2986,6 +3459,21 @@
       renderNav();
 
       const main = document.getElementById('app-main');
+
+      // Qual transição usar nesta troca de tela
+      let viewMotion = null;
+      if (!enteringApp && prevView.tab !== nextView.tab) {
+        viewMotion = TAB_ORDER.indexOf(nextView.tab) >= TAB_ORDER.indexOf(prevView.tab) ? 'fwd' : 'back';
+      } else if (!enteringApp && prevView.workMode !== nextView.workMode) {
+        viewMotion = nextView.workMode ? 'fwd' : 'back';
+      }
+      const sameView = !enteringApp && !viewMotion;
+      const mainGhost = viewMotion ? makeGhost(main) : null;
+      const oldCalendarBox = sameView && prevView.calendar !== nextView.calendar ? main.querySelector('[data-calendar-box]') : null;
+      const oldCalendarHeight = oldCalendarBox ? oldCalendarBox.offsetHeight : 0;
+      const inlineOpening = sameView && !prevView.inline && nextView.inline;
+      main.classList.remove('view-in-fwd', 'view-in-back');
+
       if (state.activeTab === 'inicio' || state.activeTab === 'agenda') {
         main.innerHTML = renderInicio();
       } else if (state.activeTab === 'clientes') {
@@ -2998,6 +3486,31 @@
 
       if (window.lucide) lucide.createIcons();
       attachDynamicListeners();
+
+      if (!motionAllowed()) return;
+      if (enteringApp && prevView) {
+        playGhost(welcomeGhost, 'out-screen');
+        playEnter(appShellEl, 'screen-enter', 800);
+        requestAnimationFrame(positionNavIndicator);
+      } else if (viewMotion) {
+        playGhost(mainGhost, viewMotion === 'fwd' ? 'out-fwd' : 'out-back');
+        playEnter(main, viewMotion === 'fwd' ? 'view-in-fwd' : 'view-in-back', 1150);
+      } else if (sameView) {
+        if (oldCalendarBox) {
+          const newBox = main.querySelector('[data-calendar-box]');
+          if (newBox) {
+            animateHeightFrom(newBox, oldCalendarHeight);
+            playEnter(newBox, 'ios-content-fade', 500);
+          }
+        }
+        if (inlineOpening) {
+          const card = document.getElementById('appointment-inline-card');
+          if (card) {
+            animateHeightFrom(card, 0);
+            playEnter(card, 'ios-expand-enter', 500);
+          }
+        }
+      }
     }
 
     // Modal: Agendamento
@@ -3033,8 +3546,7 @@
         .slice(0, 6);
 
       if (matches.length === 0) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
+        animHide(box, null, MOTION_MS.fast);
         return;
       }
 
@@ -3044,14 +3556,14 @@
           ${c.phone ? `<span class="text-[11px] text-[#8A8A8A] shrink-0">${escapeHtml(c.phone)}</span>` : ''}
         </button>
       `).join('');
-      box.classList.remove('hidden');
+      animShow(box);
 
       box.querySelectorAll('[data-pick-client-id]').forEach(btn => {
         const pick = (ev) => {
           ev.preventDefault();
           document.getElementById('appt-client-id').value = btn.dataset.pickClientId;
           document.getElementById('appt-client-name').value = btn.dataset.pickClientName;
-          box.classList.add('hidden');
+          animHide(box, null, MOTION_MS.fast);
         };
         btn.addEventListener('pointerdown', pick);
         btn.addEventListener('mousedown', pick);
@@ -3091,20 +3603,19 @@
       }
 
       if (!itemsHtml) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
+        animHide(box, null, MOTION_MS.fast);
         return;
       }
 
       box.innerHTML = itemsHtml;
-      box.classList.remove('hidden');
+      animShow(box);
 
       box.querySelectorAll('[data-pick-srv-id]').forEach(btn => {
         const pick = (ev) => {
           ev.preventDefault();
           selectedApptServices.push({ id: btn.dataset.pickSrvId, name: btn.dataset.pickSrvName });
           document.getElementById('appt-service-input').value = '';
-          box.classList.add('hidden');
+          animHide(box, null, MOTION_MS.fast);
           renderSelectedApptServices();
           recalcApptPrice();
         };
@@ -3162,12 +3673,12 @@
       const paidToggleWrap = document.getElementById('appt-paid-toggle-wrap');
       const ruleBadge = document.getElementById('appt-payment-rule-badge');
       if (loc === 'bele') {
-        paidToggleWrap.classList.add('hidden');
+        animToggle(paidToggleWrap, false);
         document.getElementById('appt-is-paid').value = 'true';
         ruleBadge.textContent = 'Salão: sempre pago';
         ruleBadge.className = 'text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#CFDCF2] text-[#1A1A1A]';
       } else {
-        paidToggleWrap.classList.remove('hidden');
+        animToggle(paidToggleWrap, true);
         ruleBadge.textContent = 'Em casa: 100% seu';
         ruleBadge.className = 'text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#F6EBD0] text-[#1A1A1A]';
       }
@@ -3177,7 +3688,7 @@
     function syncApptPaymentUI() {
       const isPaid = document.getElementById('appt-is-paid').value === 'true';
       const method = document.getElementById('appt-method').value;
-      document.getElementById('appt-method-wrap').classList.toggle('hidden', !isPaid);
+      animToggle(document.getElementById('appt-method-wrap'), isPaid);
 
       document.querySelectorAll('.appt-paid-btn').forEach(btn => {
         const active = (btn.dataset.paid === 'true') === isPaid;
@@ -3247,9 +3758,11 @@
     }
 
     function closeApptModal() {
-      state.apptInlineOpen = false;
-      state.apptDraft = null;
-      render();
+      collapseThen(document.getElementById('appointment-inline-card'), () => {
+        state.apptInlineOpen = false;
+        state.apptDraft = null;
+        render();
+      });
     }
 
     // Modal: Serviço
@@ -3290,21 +3803,19 @@
       }
 
       togglePriceInputs();
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      animShow(modal, 'flex');
     }
 
     function closeServiceModal() {
       const modal = document.getElementById('service-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      animHide(modal, 'flex', MOTION_MS.base);
     }
 
     function togglePriceInputs() {
       const beleOn = document.getElementById('bele-enabled').checked;
       const casaOn = document.getElementById('casa-enabled').checked;
-      document.getElementById('bele-price-wrap').classList.toggle('hidden', !beleOn);
-      document.getElementById('casa-price-wrap').classList.toggle('hidden', !casaOn);
+      animToggle(document.getElementById('bele-price-wrap'), beleOn);
+      animToggle(document.getElementById('casa-price-wrap'), casaOn);
     }
 
     // Modal: Cliente
@@ -3350,14 +3861,12 @@
         deleteBtn.classList.add('hidden');
       }
 
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      animShow(modal, 'flex');
     }
 
     function closeClientModal() {
       const modal = document.getElementById('client-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      animHide(modal, 'flex', MOTION_MS.base);
     }
 
     function openOverdueModal(apptId) {
@@ -3369,14 +3878,12 @@
       document.getElementById('overdue-client-name').textContent = a.clientName;
       document.getElementById('overdue-details').textContent = `${dateFmt} às ${a.time || '--:--'} • ${locLabel} • ${formatBRL(a.price)}`;
       const modal = document.getElementById('overdue-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      animShow(modal, 'flex');
     }
 
     function closeOverdueModal() {
       const modal = document.getElementById('overdue-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      animHide(modal, 'flex', MOTION_MS.base);
       currentOverdueApptId = null;
     }
 
@@ -3653,12 +4160,28 @@
       btn.addEventListener('click', () => setTab(btn.dataset.tab));
     });
 
+    (function setupChromeEffects() {
+      const header = document.querySelector('#app-shell > header');
+      const onScroll = () => {
+        if (header) header.classList.toggle('is-scrolled', window.scrollY > 4);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', () => positionNavIndicator());
+      onScroll();
+    })();
+
     // Notificações modal listeners
     document.getElementById('close-notifications-modal').addEventListener('click', closeNotificationsModal);
     document.querySelectorAll('.notif-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        const order = ['hoje', 'oportunidades', 'dicas', 'voltar'];
+        const prevTab = state.notifTab;
         state.notifTab = btn.dataset.notifTab;
         renderNotificationsModalContent();
+        if (prevTab !== state.notifTab && motionAllowed()) {
+          const body = document.getElementById('notifications-modal-body');
+          playEnter(body, order.indexOf(state.notifTab) >= order.indexOf(prevTab) ? 'ios-swap-fwd' : 'ios-swap-back', 500);
+        }
       });
     });
 
@@ -3708,7 +4231,7 @@
       apptCliInput.addEventListener('blur', () => {
         setTimeout(() => {
           const box = document.getElementById('appt-client-suggestions');
-          if (box) box.classList.add('hidden');
+          if (box) animHide(box, null, MOTION_MS.fast);
         }, 220);
       });
 
@@ -3733,7 +4256,7 @@
             selectedApptServices.push({ id: 'custom-' + Date.now(), name: val });
           }
           apptSrvInput.value = '';
-          document.getElementById('appt-service-suggestions').classList.add('hidden');
+          animHide(document.getElementById('appt-service-suggestions'), null, MOTION_MS.fast);
           renderSelectedApptServices();
           recalcApptPrice();
         }
@@ -3741,7 +4264,7 @@
       apptSrvInput.addEventListener('blur', () => {
         setTimeout(() => {
           const box = document.getElementById('appt-service-suggestions');
-          if (box) box.classList.add('hidden');
+          if (box) animHide(box, null, MOTION_MS.fast);
         }, 220);
       });
 
@@ -3837,10 +4360,13 @@
         state.recentEventNotifs = state.recentEventNotifs.slice(0, 6);
 
         state.selectedDate = date;
-        state.apptInlineOpen = false;
-        state.apptDraft = null;
         saveState();
-        render();
+        collapseThen(document.getElementById('appointment-inline-card'), () => {
+          state.apptInlineOpen = false;
+          state.apptDraft = null;
+          saveState();
+          render();
+        });
       });
 
       const delBtn = document.getElementById('delete-appt-btn');
@@ -3854,10 +4380,13 @@
             `Deseja excluir o agendamento de "${a.clientName}"?`,
             () => {
               state.appointments = state.appointments.filter(item => item.id !== id);
-              state.apptInlineOpen = false;
-              state.apptDraft = null;
               saveState();
-              render();
+              collapseThen(document.getElementById('appointment-inline-card'), () => {
+                state.apptInlineOpen = false;
+                state.apptDraft = null;
+                saveState();
+                render();
+              });
               showToast('Agendamento excluído.');
             }
           );
