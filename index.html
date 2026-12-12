@@ -13,6 +13,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -95,7 +96,27 @@
         <p class="text-sm text-[#8A8A8A]">Salão da Belê e atendimentos em casa</p>
       </div>
 
-      <div class="space-y-2 pt-1">
+      <!-- Login com senha (aparece só quando o aparelho ainda não foi liberado) -->
+      <div id="auth-checking" class="soft-card-white p-4 text-sm text-[#8A8A8A]">Verificando acesso...</div>
+      <form id="login-card" class="hidden soft-card-white p-4 space-y-3" autocomplete="on">
+        <div>
+          <p class="text-base font-medium text-[#1A1A1A]">Entrar com senha</p>
+          <p class="text-xs text-[#8A8A8A] mt-0.5">Depois do primeiro acesso, este aparelho fica lembrado.</p>
+        </div>
+        <div>
+          <label for="login-email" class="block text-[11px] font-medium text-[#8A8A8A] mb-0.5">E-mail</label>
+          <input type="email" id="login-email" autocomplete="username" required class="w-full rounded-2xl bg-[#F5F3F0] px-3 py-2 text-sm text-[#1A1A1A] outline-none" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-[11px] font-medium text-[#8A8A8A] mb-0.5">Senha</label>
+          <input type="password" id="login-password" autocomplete="current-password" required class="w-full rounded-2xl bg-[#F5F3F0] px-3 py-2 text-sm text-[#1A1A1A] outline-none" />
+        </div>
+        <p id="login-error" class="hidden text-xs text-[#842029]"></p>
+        <button type="submit" id="login-submit-btn" class="w-full py-3 rounded-full bg-[#1A1A1A] text-white font-medium text-sm hover:opacity-90 active:scale-[0.99] transition">Entrar</button>
+        <button type="button" id="login-reset-btn" class="w-full text-xs text-[#5A677D] underline">Esqueci a senha</button>
+      </form>
+
+      <div id="welcome-work-box" class="hidden space-y-2 pt-1">
         <p class="text-xs font-medium text-[#8A8A8A] px-1">Escolha onde vai trabalhar agora</p>
         <div class="grid grid-cols-2 gap-3">
           <button type="button" data-welcome-work="bele" class="soft-card bg-[#CFDCF2] p-3.5 text-left hover:opacity-95 active:scale-[0.98] transition flex flex-col justify-between min-h-[92px]">
@@ -129,7 +150,7 @@
       </div>
     </div>
 
-    <div class="soft-card-white p-4 space-y-3">
+    <div id="welcome-enter-box" class="hidden soft-card-white p-4 space-y-3">
       <div class="flex items-center justify-between gap-3">
         <div>
           <p class="text-base font-medium text-[#1A1A1A]">Visão geral do dia</p>
@@ -743,61 +764,120 @@
       }
     }
 
-    function initFirebaseSync() {
-      if (typeof firebase === 'undefined' || !firebase.initializeApp || !firebase.database) {
-        cloudSyncStatus = 'offline';
+    let firebaseAuth = null;
+    let authUser = null;
+    let authReady = false;
+    let connectedRef = null;
+
+    function stopDbSync() {
+      if (firebaseDbRef) firebaseDbRef.off();
+      if (connectedRef) connectedRef.off();
+      firebaseDbRef = null;
+      connectedRef = null;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = null;
+    }
+
+    function startDbSync() {
+      if (firebaseDbRef) return;
+      const db = firebase.database();
+      firebaseDbRef = db.ref('eliane_app/data');
+      connectedRef = db.ref('.info/connected');
+
+      connectedRef.on('value', (connSnap) => {
+        if (connSnap.val() === true) {
+          if (cloudSyncStatus === 'offline' || cloudSyncStatus === 'connecting') {
+            cloudSyncStatus = 'synced';
+            updateCloudStatusUI();
+          }
+        } else {
+          cloudSyncStatus = 'offline';
+          updateCloudStatusUI();
+        }
+      });
+
+      firebaseDbRef.on('value', (snap) => {
+        if (!snap.exists() || snap.val() === null) {
+          const hasLocalData =
+            state.clients.length > 0 ||
+            state.appointments.length > 0 ||
+            JSON.stringify(state.services) !== JSON.stringify(DEFAULT_SERVICES);
+          if (hasLocalData) {
+            pushToFirebaseNow();
+          } else {
+            cloudSyncStatus = 'synced';
+            updateCloudStatusUI();
+          }
+          return;
+        }
+        const remote = snap.val();
+        cloudSyncStatus = 'synced';
+        if (remote && remote.sessionId === LOCAL_SESSION_ID) {
+          updateCloudStatusUI();
+          return;
+        }
+        applyCloudData(remote);
         updateCloudStatusUI();
+      }, () => {
+        cloudSyncStatus = 'error';
+        updateCloudStatusUI();
+      });
+    }
+
+    function clearLocalData() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state.isLoggedIn = false;
+      state.clients = [];
+      state.appointments = [];
+      state.services = JSON.parse(JSON.stringify(DEFAULT_SERVICES));
+      state.contactedClients = {};
+      state.dismissedNotifs = {};
+      state.recentEventNotifs = [];
+    }
+
+    function initFirebaseSync() {
+      if (typeof firebase === 'undefined' || !firebase.initializeApp || !firebase.database || !firebase.auth) {
+        cloudSyncStatus = 'offline';
+        authReady = true;
+        updateCloudStatusUI();
+        render();
         return;
       }
       try {
         if (!firebase.apps || firebase.apps.length === 0) {
           firebase.initializeApp(FIREBASE_CONFIG);
         }
-        const db = firebase.database();
-        firebaseDbRef = db.ref('eliane_app/data');
-
-        db.ref('.info/connected').on('value', (connSnap) => {
-          if (connSnap.val() === true) {
-            if (cloudSyncStatus === 'offline' || cloudSyncStatus === 'connecting') {
-              cloudSyncStatus = 'synced';
-              updateCloudStatusUI();
-            }
+        firebaseAuth = firebase.auth();
+        // O login fica guardado neste aparelho até alguém tocar em "Esquecer aparelho".
+        firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+        firebaseAuth.languageCode = 'pt-BR';
+        firebaseAuth.onAuthStateChanged((user) => {
+          authUser = user || null;
+          authReady = true;
+          if (authUser) {
+            startDbSync();
           } else {
-            cloudSyncStatus = 'offline';
-            updateCloudStatusUI();
+            stopDbSync();
+            state.isLoggedIn = false;
           }
-        });
-
-        firebaseDbRef.on('value', (snap) => {
-          if (!snap.exists() || snap.val() === null) {
-            const hasLocalData =
-              state.clients.length > 0 ||
-              state.appointments.length > 0 ||
-              JSON.stringify(state.services) !== JSON.stringify(DEFAULT_SERVICES);
-            if (hasLocalData) {
-              pushToFirebaseNow();
-            } else {
-              cloudSyncStatus = 'synced';
-              updateCloudStatusUI();
-            }
-            return;
-          }
-          const remote = snap.val();
-          cloudSyncStatus = 'synced';
-          if (remote && remote.sessionId === LOCAL_SESSION_ID) {
-            updateCloudStatusUI();
-            return;
-          }
-          applyCloudData(remote);
-          updateCloudStatusUI();
-        }, () => {
-          cloudSyncStatus = 'error';
-          updateCloudStatusUI();
+          render();
         });
       } catch (e) {
         cloudSyncStatus = 'error';
+        authReady = true;
         updateCloudStatusUI();
+        render();
       }
+    }
+
+    function loginErrorMessage(err) {
+      const code = (err && err.code) || '';
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found' || code === 'auth/invalid-login-credentials') return 'E-mail ou senha incorretos.';
+      if (code === 'auth/invalid-email') return 'Esse e-mail não parece válido.';
+      if (code === 'auth/too-many-requests') return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
+      if (code === 'auth/network-request-failed') return 'Sem internet. Confira a conexão e tente de novo.';
+      if (code === 'auth/operation-not-allowed') return 'O login por e-mail e senha ainda não foi ativado no Firebase.';
+      return 'Não deu para entrar agora. Tente de novo.';
     }
 
     function saveState() {
@@ -2674,6 +2754,12 @@
                 Sair
               </button>
             </div>
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs text-[#8A8A8A]">Este aparelho está lembrado e não pede senha.</p>
+              <button type="button" id="forget-device-btn" class="px-4 py-2 rounded-full bg-[#F8D7DA] text-[#842029] font-medium text-xs hover:opacity-80 shrink-0">
+                Esquecer aparelho
+              </button>
+            </div>
           </div>
 
           <div class="soft-card-white p-4 space-y-3">
@@ -2703,9 +2789,14 @@
       const welcomeEl = document.getElementById('welcome-screen');
       const appShellEl = document.getElementById('app-shell');
 
-      if (!state.isLoggedIn) {
+      if (!authUser || !state.isLoggedIn) {
         welcomeEl.classList.remove('hidden');
         appShellEl.classList.add('hidden');
+        const showLogin = authReady && !authUser;
+        document.getElementById('auth-checking').classList.toggle('hidden', authReady);
+        document.getElementById('login-card').classList.toggle('hidden', !showLogin);
+        document.getElementById('welcome-work-box').classList.toggle('hidden', !authUser);
+        document.getElementById('welcome-enter-box').classList.toggle('hidden', !authUser);
         const wImg = document.getElementById('welcome-mascot-img');
         if (wImg && CAT_SPRITES.feliz) wImg.src = CAT_SPRITES.feliz;
         if (window.lucide) lucide.createIcons();
@@ -3259,6 +3350,13 @@
         btn.addEventListener('click', () => openClientModal(btn.dataset.editClient));
       });
 
+      const forgetBtn = document.getElementById('forget-device-btn');
+      if (forgetBtn) {
+        forgetBtn.addEventListener('click', () => {
+          openConfirmForget();
+        });
+      }
+
       const logoutBtn = document.getElementById('logout-btn');
       if (logoutBtn) {
         logoutBtn.addEventListener('click', () => {
@@ -3295,7 +3393,61 @@
     }
 
     // Static listeners
+    function openConfirmForget() {
+      if (!window.confirm('Esquecer este aparelho? Ele vai pedir a senha de novo e os dados salvos nele serão apagados (continuam na nuvem).')) return;
+      stopDbSync();
+      clearLocalData();
+      if (firebaseAuth) {
+        firebaseAuth.signOut().finally(() => render());
+      } else {
+        render();
+      }
+      showToast('Aparelho esquecido');
+    }
+
+    document.getElementById('login-card').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!firebaseAuth) return;
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('login-submit-btn');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+      firebaseAuth.signInWithEmailAndPassword(email, password)
+        .then(() => {
+          document.getElementById('login-password').value = '';
+        })
+        .catch((err) => {
+          errEl.textContent = loginErrorMessage(err);
+          errEl.classList.remove('hidden');
+        })
+        .finally(() => {
+          btn.disabled = false;
+          btn.textContent = 'Entrar';
+        });
+    });
+
+    document.getElementById('login-reset-btn').addEventListener('click', () => {
+      if (!firebaseAuth) return;
+      const email = document.getElementById('login-email').value.trim();
+      const errEl = document.getElementById('login-error');
+      if (!email) {
+        errEl.textContent = 'Digite o e-mail acima para receber o link de nova senha.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      firebaseAuth.sendPasswordResetEmail(email)
+        .then(() => showToast('Se o e-mail estiver cadastrado, o link chega em instantes.'))
+        .catch((err) => {
+          errEl.textContent = loginErrorMessage(err);
+          errEl.classList.remove('hidden');
+        });
+    });
+
     document.getElementById('enter-app-btn').addEventListener('click', () => {
+      if (!authUser) return;
       state.userName = 'Eliane';
       state.isLoggedIn = true;
       state.activeTab = 'inicio';
@@ -3307,6 +3459,7 @@
 
     document.querySelectorAll('[data-welcome-work]').forEach(btn => {
       btn.addEventListener('click', () => {
+        if (!authUser) return;
         state.userName = 'Eliane';
         state.isLoggedIn = true;
         state.activeTab = 'inicio';

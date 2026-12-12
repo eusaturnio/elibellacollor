@@ -1,0 +1,10 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "eliane_app": {
+      ".read": "auth != null && auth.uid === 'COLE_AQUI_O_UID_DA_ELIANE'",
+      ".write": "auth != null && auth.uid === 'COLE_AQUI_O_UID_DA_ELIANE'"
+    }
+  }
+}
