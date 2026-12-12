@@ -116,56 +116,8 @@
         <button type="submit" id="login-submit-btn" class="w-full py-3 rounded-full bg-[#1A1A1A] text-white font-medium text-sm hover:opacity-90 active:scale-[0.99] transition">Entrar</button>
       </form>
 
-      <div id="welcome-work-box" class="hidden space-y-2 pt-1">
-        <p class="text-xs font-medium text-[#8A8A8A] px-1">Escolha onde vai trabalhar agora</p>
-        <div class="grid grid-cols-2 gap-3">
-          <button type="button" data-welcome-work="bele" class="soft-card bg-[#CFDCF2] p-3.5 text-left hover:opacity-95 active:scale-[0.98] transition flex flex-col justify-between min-h-[92px]">
-            <div class="flex items-center justify-between w-full">
-              <div class="h-9 w-9 rounded-full icon-circle-white flex items-center justify-center">
-                <i data-lucide="store" class="w-4 h-4" stroke-width="1.6"></i>
-              </div>
-              <span class="h-7 w-7 rounded-full icon-circle-white flex items-center justify-center">
-                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5" stroke-width="1.7"></i>
-              </span>
-            </div>
-            <div class="pt-3">
-              <p class="text-sm font-medium text-[#1A1A1A]">Salão da Belê</p>
-            </div>
-          </button>
-
-          <button type="button" data-welcome-work="casa" class="soft-card bg-[#F6EBD0] p-3.5 text-left hover:opacity-95 active:scale-[0.98] transition flex flex-col justify-between min-h-[92px]">
-            <div class="flex items-center justify-between w-full">
-              <div class="h-9 w-9 rounded-full icon-circle-white flex items-center justify-center">
-                <i data-lucide="home" class="w-4 h-4" stroke-width="1.6"></i>
-              </div>
-              <span class="h-7 w-7 rounded-full icon-circle-white flex items-center justify-center">
-                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5" stroke-width="1.7"></i>
-              </span>
-            </div>
-            <div class="pt-3">
-              <p class="text-sm font-medium text-[#1A1A1A]">Em casa</p>
-            </div>
-          </button>
-        </div>
-      </div>
     </div>
 
-    <div id="welcome-enter-box" class="hidden soft-card-white p-4 space-y-3">
-      <div class="flex items-center justify-between gap-3">
-        <div>
-          <p class="text-base font-medium text-[#1A1A1A]">Visão geral do dia</p>
-          <p class="text-xs text-[#8A8A8A] mt-0.5">Resumo, notificações, clientes e ganhos</p>
-        </div>
-        <img id="welcome-mascot-img" alt="Gatinho feliz" class="h-[68px] w-[68px] object-contain shrink-0 select-none pointer-events-none" style="-webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%); mask-image: linear-gradient(to bottom, black 80%, transparent 100%);" />
-      </div>
-
-      <button type="button" id="enter-app-btn" class="w-full py-3 pl-5 pr-3 rounded-full bg-[#1A1A1A] text-white font-medium text-sm hover:opacity-90 active:scale-[0.99] transition flex items-center justify-between">
-        <span>Entrar para ver todas as informações</span>
-        <span class="h-8 w-8 rounded-full bg-white text-[#1A1A1A] flex items-center justify-center shrink-0">
-          <i data-lucide="arrow-up-right" class="w-4 h-4" stroke-width="1.8"></i>
-        </span>
-      </button>
-    </div>
   </div>
 
   <!-- Aplicativo principal -->
@@ -857,6 +809,9 @@
           authUser = user || null;
           authReady = true;
           if (authUser) {
+            // Com o aparelho liberado, abre direto no app, sem tela intermediária.
+            state.isLoggedIn = true;
+            state.userName = 'Eliane';
             startDbSync();
           } else {
             stopDbSync();
@@ -2829,9 +2784,6 @@
                   <p class="text-xs text-[#8A8A8A]">Foto do perfil de login</p>
                 </div>
               </div>
-              <button type="button" id="logout-btn" class="px-4 py-2 rounded-full bg-[#F5F3F0] text-[#1A1A1A] font-medium text-xs hover:opacity-80">
-                Sair
-              </button>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <button type="button" id="profile-photo-btn" class="py-2.5 px-3 rounded-full bg-[#F5F3F0] text-[#1A1A1A] font-medium text-xs hover:opacity-80 flex items-center justify-center gap-1.5">
@@ -2878,16 +2830,12 @@
       const welcomeEl = document.getElementById('welcome-screen');
       const appShellEl = document.getElementById('app-shell');
 
-      if (!authUser || !state.isLoggedIn) {
+      if (!authUser) {
         welcomeEl.classList.remove('hidden');
         appShellEl.classList.add('hidden');
         const showLogin = authReady && !authUser;
         document.getElementById('auth-checking').classList.toggle('hidden', authReady);
         document.getElementById('login-card').classList.toggle('hidden', !showLogin);
-        document.getElementById('welcome-work-box').classList.toggle('hidden', !authUser);
-        document.getElementById('welcome-enter-box').classList.toggle('hidden', !authUser);
-        const wImg = document.getElementById('welcome-mascot-img');
-        if (wImg && CAT_SPRITES.feliz) wImg.src = CAT_SPRITES.feliz;
         paintAvatars();
         if (window.lucide) lucide.createIcons();
         return;
@@ -3462,15 +3410,6 @@
         });
       }
 
-      const logoutBtn = document.getElementById('logout-btn');
-      if (logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
-          state.isLoggedIn = false;
-          saveState();
-          render();
-        });
-      }
-
       const exportBtn = document.getElementById('export-backup-btn');
       if (exportBtn) {
         exportBtn.addEventListener('click', () => {
@@ -3555,32 +3494,6 @@
         .then(saveProfilePhoto)
         .then(() => { render(); showToast('Foto atualizada'); })
         .catch(() => showToast('Não deu para salvar a foto agora'));
-    });
-
-    document.getElementById('enter-app-btn').addEventListener('click', () => {
-      if (!authUser) return;
-      state.userName = 'Eliane';
-      state.isLoggedIn = true;
-      state.activeTab = 'inicio';
-      state.workMode = null;
-      state.apptInlineOpen = false;
-      saveState();
-      render();
-    });
-
-    document.querySelectorAll('[data-welcome-work]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (!authUser) return;
-        state.userName = 'Eliane';
-        state.isLoggedIn = true;
-        state.activeTab = 'inicio';
-        state.workMode = btn.dataset.welcomeWork;
-        state.selectedDate = getTodayStr();
-        state.weekOffset = 0;
-        state.apptInlineOpen = false;
-        saveState();
-        render();
-      });
     });
 
     document.getElementById('header-quick-add-btn').addEventListener('click', () => {
