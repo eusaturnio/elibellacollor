@@ -114,7 +114,6 @@
         </div>
         <p id="login-error" class="hidden text-xs text-[#842029]"></p>
         <button type="submit" id="login-submit-btn" class="w-full py-3 rounded-full bg-[#1A1A1A] text-white font-medium text-sm hover:opacity-90 active:scale-[0.99] transition">Entrar</button>
-        <button type="button" id="login-reset-btn" class="w-full text-xs text-[#5A677D] underline">Esqueci a senha</button>
       </form>
 
       <div id="welcome-work-box" class="hidden space-y-2 pt-1">
@@ -3556,24 +3555,6 @@
         .then(saveProfilePhoto)
         .then(() => { render(); showToast('Foto atualizada'); })
         .catch(() => showToast('Não deu para salvar a foto agora'));
-    });
-
-    document.getElementById('login-reset-btn').addEventListener('click', () => {
-      if (!firebaseAuth) return;
-      const email = getLoginEmail();
-      const errEl = document.getElementById('login-error');
-      if (!email) {
-        errEl.textContent = 'Digite o e-mail acima para receber o link de nova senha.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      errEl.classList.add('hidden');
-      firebaseAuth.sendPasswordResetEmail(email)
-        .then(() => showToast('Se o e-mail estiver cadastrado, o link chega em instantes.'))
-        .catch((err) => {
-          errEl.textContent = loginErrorMessage(err);
-          errEl.classList.remove('hidden');
-        });
     });
 
     document.getElementById('enter-app-btn').addEventListener('click', () => {
