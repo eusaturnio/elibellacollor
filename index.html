@@ -1896,9 +1896,11 @@
       if (isSalao) {
         const split = computeDaySplits(appt.date).find(a => a.id === appt.id) || { elianeShare: 0, beleShare: 0 };
         document.getElementById('paid-title').textContent = `Como ${name} pagou?`;
+        const tipTxt = split.tip > 0 ? ` A gorjeta de ${formatBRL(split.tip)} é toda sua.` : '';
+        const paidTotal = Number(appt.price || 0) + (split.tip || 0);
         document.getElementById('paid-message').textContent = split.beleShare > 0
-          ? `No salão a cliente paga ${formatBRL(appt.price || 0)} para você. ${formatBRL(split.elianeShare)} é seu e ${formatBRL(split.beleShare)} você repassa para a Belê.`
-          : `No salão a cliente paga ${formatBRL(appt.price || 0)} para você. Como é a primeira do dia, tudo é seu.`;
+          ? `No salão a cliente paga ${formatBRL(paidTotal)} para você. ${formatBRL(split.elianeShare)} é seu e ${formatBRL(split.beleShare)} você repassa para a Belê.${tipTxt}`
+          : `No salão a cliente paga ${formatBRL(paidTotal)} para você. Como é a primeira do dia, tudo é seu.${tipTxt}`;
       } else {
         document.getElementById('paid-title').textContent = `${name} já pagou?`;
         document.getElementById('paid-message').textContent =
@@ -2024,6 +2026,8 @@
       return dayAppts.map(a => {
         const price = Number(a.price || 0);
         const isActive = a.status !== 'cancelado' && a.status !== 'falta';
+        // Gorjeta: vai inteira para a Eliane, a Belê não tira porcentagem dela
+        const tipValue = isActive ? Math.max(0, Number(a.tip || 0)) : 0;
         let elianeShare = 0;
         let beleShare = 0;
         let pctLabel = '';
@@ -2047,9 +2051,15 @@
           }
         }
 
+        // A gorjeta entra no que é dela, mas não muda a porcentagem do serviço
+        const serviceShare = elianeShare;
+        elianeShare = Math.round((elianeShare + tipValue) * 100) / 100;
+
         return {
           ...a,
           isActive,
+          tip: tipValue,
+          serviceShare,
           elianeShare,
           beleShare,
           pctLabel
@@ -2856,7 +2866,8 @@
                        : (a.beleShare > 0
                            ? `70% de ${formatBRL(a.price)} • ${formatBRL(a.beleShare)} da Belê`
                            : '100% seu • primeira do dia')
-                   }</p>`
+                   }</p>${a.tip > 0 ? `
+                   <p class="text-[10px] text-[#3F5A2A] leading-tight mt-0.5">+ ${formatBRL(a.tip)} de gorjeta, toda sua</p>` : ''}`
                 : `<p class="text-[11px] text-[#8A8A8A] line-through">${formatBRL(a.price)}</p>
                    <p class="text-[10px] text-[#8A8A8A] leading-tight mt-0.5">não conta</p>`
               }
@@ -3032,10 +3043,20 @@
 
             <div>
               <div class="flex items-center justify-between mb-0.5">
-                <label for="appt-price" class="text-[11px] font-medium text-[#8A8A8A]">Valor que a cliente paga (R$)</label>
+                <span class="text-[11px] font-medium text-[#8A8A8A]">Valor</span>
                 <span id="appt-price-profile-tag" class="text-[11px] font-medium text-[#5A677D]"></span>
               </div>
-              <input type="text" inputmode="decimal" id="appt-price" required value="${escapeHtml(d.priceStr || '')}" placeholder="0,00" class="w-full rounded-2xl bg-[#F5F3F0] px-3 py-1.5 font-semibold text-[#1A1A1A] outline-none" />
+              <div id="appt-price-row" class="grid ${loc === 'bele' ? 'grid-cols-2' : 'grid-cols-1'} gap-3">
+                <div class="min-w-0">
+                  <label for="appt-price" class="block text-[11px] font-medium text-[#8A8A8A] mb-0.5">Valor total (R$)</label>
+                  <input type="text" inputmode="decimal" id="appt-price" required value="${escapeHtml(d.priceStr || '')}" placeholder="0,00" class="w-full rounded-2xl bg-[#F5F3F0] px-3 py-1.5 font-semibold text-[#1A1A1A] outline-none" />
+                </div>
+                <div id="appt-tip-wrap" class="min-w-0 ${loc === 'bele' ? '' : 'hidden'}">
+                  <label for="appt-tip" class="block text-[11px] font-medium text-[#8A8A8A] mb-0.5">Gorjeta (R$)</label>
+                  <input type="text" inputmode="decimal" id="appt-tip" value="${escapeHtml(d.tipStr || '')}" placeholder="0,00" class="w-full rounded-2xl bg-[#F5F3F0] px-3 py-1.5 font-semibold text-[#1A1A1A] outline-none" />
+                </div>
+              </div>
+              <p id="appt-tip-hint" class="text-[11px] text-[#8A8A8A] mt-1 ${loc === 'bele' ? '' : 'hidden'}">A gorjeta é toda sua: a Belê não fica com parte dela.</p>
               <p id="appt-price-hint" class="text-[11px] text-[#8A8A8A] mt-1 hidden"></p>
               <p id="appt-share-preview" class="text-[12px] font-medium text-[#3F5A2A] bg-[#DDE8CC] rounded-xl px-2.5 py-1.5 mt-1.5 hidden"></p>
             </div>
@@ -3179,7 +3200,7 @@
             const dayAll = computeDaySplits(state.selectedDate);
             const dayLoc = dayAll.filter(a => a.location === state.workMode);
             const activeLoc = dayLoc.filter(a => a.isActive);
-            const predictedTotal = activeLoc.reduce((acc, a) => acc + Number(a.price || 0), 0);
+            const predictedTotal = activeLoc.reduce((acc, a) => acc + Number(a.price || 0) + (a.tip || 0), 0);
             const predictedEliane = activeLoc.reduce((acc, a) => acc + a.elianeShare, 0);
             const predictedBele = activeLoc.reduce((acc, a) => acc + a.beleShare, 0);
             const selectedDateObj = new Date(state.selectedDate + 'T12:00:00');
@@ -4214,11 +4235,17 @@
       const priceRaw = document.getElementById('appt-price').value;
       const price = parsePriceInput(priceRaw);
       const date = document.getElementById('appt-date').value;
-      if (priceInputIsInvalid(priceRaw)) {
-        box.textContent = 'Não entendi esse valor. Escreva só números, por exemplo 80 ou 80,50.';
+      const tipEl = document.getElementById('appt-tip');
+      const tipRaw = tipEl ? tipEl.value : '';
+      if (priceInputIsInvalid(priceRaw) || priceInputIsInvalid(tipRaw)) {
+        box.textContent = priceInputIsInvalid(priceRaw)
+          ? 'Não entendi esse valor. Escreva só números, por exemplo 80 ou 80,50.'
+          : 'Não entendi a gorjeta. Escreva só números, por exemplo 10 ou 10,50.';
         box.className = 'text-[12px] font-medium ink-alert tint-alert rounded-xl px-2.5 py-1.5 mt-1.5';
         return;
       }
+      const tipLoc = document.getElementById('appt-location').value;
+      const tip = tipLoc === 'bele' ? (parsePriceInput(tipRaw) || 0) : 0;
       if (price === null || !date) {
         box.className = 'hidden';
         return;
@@ -4231,6 +4258,7 @@
         location: document.getElementById('appt-location').value,
         status: document.getElementById('appt-status').value,
         price,
+        tip,
         clientName: document.getElementById('appt-client-name').value.trim() || 'Esta cliente'
       };
       const simulated = state.appointments.filter(a => a.id !== draftId).concat([draft]);
@@ -4243,10 +4271,14 @@
       } else if (me.location !== 'bele') {
         text = `Fica para você: ${formatBRL(me.elianeShare)} (100% seu, atendimento em casa).`;
       } else if (me.beleShare === 0) {
-        text = `Fica para você: ${formatBRL(me.elianeShare)} (100% seu, primeira do dia no salão).`;
+        text = me.tip > 0
+          ? `Fica para você: ${formatBRL(me.elianeShare)} (100% do serviço, primeira do dia no salão, mais ${formatBRL(me.tip)} de gorjeta).`
+          : `Fica para você: ${formatBRL(me.elianeShare)} (100% seu, primeira do dia no salão).`;
       } else {
         const first = after.find(a => a.isActive && a.location === 'bele');
-        text = `Fica para você: ${formatBRL(me.elianeShare)} (70% seu). Você repassa ${formatBRL(me.beleShare)} para a Belê.` +
+        text = (me.tip > 0
+          ? `Fica para você: ${formatBRL(me.elianeShare)} (70% do serviço mais ${formatBRL(me.tip)} de gorjeta, que é toda sua). Você repassa ${formatBRL(me.beleShare)} para a Belê.`
+          : `Fica para você: ${formatBRL(me.elianeShare)} (70% seu). Você repassa ${formatBRL(me.beleShare)} para a Belê.`) +
           (first ? ` A primeira do dia no salão é ${first.clientName || 'outra cliente'} às ${first.time}.` : '');
       }
       // Avisar se salvar assim muda a porcentagem de outra cliente do mesmo dia
@@ -4274,6 +4306,17 @@
         btn.classList.toggle('bg-[#F5F3F0]', !active);
         btn.classList.toggle('text-[#8A8A8A]', !active);
       });
+
+      // Gorjeta só aparece no Salão da Belê, ao lado do valor total
+      const priceRow = document.getElementById('appt-price-row');
+      const tipWrap = document.getElementById('appt-tip-wrap');
+      const tipHint = document.getElementById('appt-tip-hint');
+      if (priceRow) {
+        priceRow.classList.toggle('grid-cols-2', loc === 'bele');
+        priceRow.classList.toggle('grid-cols-1', loc !== 'bele');
+      }
+      if (tipWrap) tipWrap.classList.toggle('hidden', loc !== 'bele');
+      if (tipHint) tipHint.classList.toggle('hidden', loc !== 'bele');
 
       const profileTag = document.getElementById('appt-price-profile-tag');
       if (profileTag) {
@@ -4330,6 +4373,7 @@
           clientId: a.clientId || '',
           clientName: a.clientName,
           priceStr: a.price !== undefined && a.price !== null ? Number(a.price).toFixed(2).replace('.', ',') : '',
+          tipStr: Number(a.tip || 0) > 0 ? Number(a.tip).toFixed(2).replace('.', ',') : '',
           status: a.status || 'agendado',
           isPaid: a.location === 'bele' ? true : Boolean(a.isPaid),
           paymentMethod: a.paymentMethod || 'pix',
@@ -4348,6 +4392,7 @@
           clientId: prefillClient ? (prefillClient.clientId || '') : '',
           clientName: prefillClient ? (prefillClient.clientName || '') : '',
           priceStr: '',
+          tipStr: '',
           status: 'agendado',
           isPaid: true,
           paymentMethod: 'pix',
@@ -4826,7 +4871,7 @@
       syncApptLocationUI();
       renderSelectedApptServices();
 
-      ['appt-price', 'appt-client-name'].forEach(id => {
+      ['appt-price', 'appt-tip', 'appt-client-name'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('input', updateSharePreview);
       });
@@ -4934,6 +4979,12 @@
           priceFieldEl.focus();
           return;
         }
+        const tipFieldEl = document.getElementById('appt-tip');
+        if (tipFieldEl && document.getElementById('appt-location').value === 'bele' && priceInputIsInvalid(tipFieldEl.value)) {
+          showToast('Não entendi a gorjeta. Escreva só números, por exemplo 10 ou 10,50.', 4500);
+          tipFieldEl.focus();
+          return;
+        }
         const id = document.getElementById('appt-id').value.trim();
         const location = document.getElementById('appt-location').value;
         const date = document.getElementById('appt-date').value;
@@ -4963,6 +5014,8 @@
         }
         const parsedPrice = parsePriceInput(document.getElementById('appt-price').value);
         const price = parsedPrice !== null ? parsedPrice : 0;
+        const parsedTip = location === 'bele' && tipFieldEl ? parsePriceInput(tipFieldEl.value) : null;
+        const tip = parsedTip !== null && !isNaN(parsedTip) ? parsedTip : 0;
         const status = document.getElementById('appt-status').value;
         const isPaid = location === 'bele' ? true : (document.getElementById('appt-is-paid').value === 'true');
         const paymentMethod = document.getElementById('appt-method').value;
@@ -4981,6 +5034,7 @@
           clientName,
           services,
           price: isNaN(price) ? 0 : price,
+          tip,
           status,
           isPaid,
           paymentMethod,
