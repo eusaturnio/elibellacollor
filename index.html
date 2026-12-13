@@ -5335,38 +5335,61 @@
     });
 
     loadState();
+    // Ao abrir o app, começa sempre na tela inicial (Início, visão geral)
+    state.activeTab = 'inicio';
+    state.workMode = null;
+    state.apptInlineOpen = false;
     render();
     initFirebaseSync();
   </script>
 
-  <!-- Puxar a tela para baixo, no topo, atualiza o app -->
+  <!-- Puxar a tela para baixo, no topo, e segurar 3 segundos atualiza o app -->
   <style>
-    html, body { overscroll-behavior-y: contain; }
     #ptr-indicator {
       position: fixed; left: 50%; top: 0; z-index: 60;
-      width: 40px; height: 40px; margin-left: -20px; border-radius: 9999px;
+      width: 44px; height: 44px; margin-left: -22px; border-radius: 9999px;
       display: flex; align-items: center; justify-content: center;
-      background: rgba(255, 255, 255, 0.92); color: #1A1A1A;
+      background: rgba(255, 255, 255, 0.94); color: #1A1A1A;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
       -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-      transform: translateY(-60px); opacity: 0; pointer-events: none;
+      transform: translateY(-64px); opacity: 0; pointer-events: none;
     }
     #ptr-indicator.ptr-back { transition: transform 0.25s ease, opacity 0.25s ease; }
-    #ptr-indicator svg { width: 20px; height: 20px; transition: transform 0.15s ease; }
-    #ptr-indicator.ptr-ready svg { color: #3F5A2A; }
-    #ptr-indicator.ptr-loading svg { animation: ptr-spin 0.8s linear infinite; }
+    #ptr-indicator .ptr-ring { position: absolute; inset: 0; width: 44px; height: 44px; transform: rotate(-90deg); }
+    #ptr-indicator .ptr-ring circle { fill: none; stroke-width: 3; }
+    #ptr-indicator .ptr-ring .ptr-track { stroke: rgba(0, 0, 0, 0.08); }
+    #ptr-indicator .ptr-ring .ptr-fill { stroke: #6E8B4E; stroke-linecap: round; stroke-dasharray: 113.1; stroke-dashoffset: 113.1; }
+    #ptr-indicator .ptr-icon { width: 20px; height: 20px; }
+    #ptr-indicator.ptr-ready { background: #DDE8CC; }
+    #ptr-indicator.ptr-ready .ptr-icon { color: #3F5A2A; }
+    #ptr-indicator.ptr-loading .ptr-icon { animation: ptr-spin 0.8s linear infinite; }
+    #ptr-tip {
+      position: fixed; left: 50%; top: 0; z-index: 60; transform: translate(-50%, -40px);
+      font-size: 11px; font-weight: 600; color: #1A1A1A; background: rgba(255, 255, 255, 0.94);
+      padding: 4px 10px; border-radius: 9999px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      opacity: 0; pointer-events: none; white-space: nowrap;
+    }
     @keyframes ptr-spin { to { transform: rotate(360deg); } }
   </style>
   <div id="ptr-indicator" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    <svg class="ptr-ring" viewBox="0 0 44 44"><circle class="ptr-track" cx="22" cy="22" r="18"/><circle class="ptr-fill" cx="22" cy="22" r="18"/></svg>
+    <svg class="ptr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
   </div>
+  <div id="ptr-tip" aria-hidden="true"></div>
   <script>
     (function () {
       var ind = document.getElementById('ptr-indicator');
-      if (!ind) return;
-      var THRESHOLD = 70;   // quanto puxar (px) para atualizar
-      var MAX_PULL = 110;
+      var tip = document.getElementById('ptr-tip');
+      if (!ind || !tip) return;
+      var fill = ind.querySelector('.ptr-fill');
+      var icon = ind.querySelector('.ptr-icon');
+      var RING = 113.1;
+      var START_AT = 14;     // px: antes disso o dedo ainda é rolagem normal
+      var THRESHOLD = 60;    // px puxados para começar a contar
+      var HOLD_MS = 3000;    // precisa segurar 3 segundos para atualizar
+      var MAX_PULL = 100;
       var startY = 0, startX = 0, pull = 0, tracking = false, pulling = false, refreshing = false;
+      var holdStart = 0, holdRaf = 0, ready = false;
 
       // Não atualiza com janela aberta, formulário aberto ou campo em edição, para não perder nada
       function blocked() {
@@ -5382,19 +5405,75 @@
         return (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
       }
 
-      function show(dist) {
-        var y = Math.min(dist, MAX_PULL) - 50;
-        ind.style.transform = 'translateY(' + (y + 12) + 'px)';
+      // Se o dedo começou dentro de uma lista que rola sozinha e ela não está no topo, a rolagem é dela
+      function insideScrolledBox(el) {
+        while (el && el !== document.body && el !== document.documentElement) {
+          if (el.nodeType === 1) {
+            var oy = getComputedStyle(el).overflowY;
+            if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1 && el.scrollTop > 0) return true;
+          }
+          el = el.parentNode;
+        }
+        return false;
+      }
+
+      function setRing(frac) {
+        fill.style.strokeDashoffset = String(RING * (1 - Math.max(0, Math.min(1, frac))));
+      }
+
+      function place(dist) {
+        var d = Math.min(dist, MAX_PULL);
+        ind.style.transform = 'translateY(' + (d - 40) + 'px)';
         ind.style.opacity = String(Math.min(1, dist / THRESHOLD));
-        ind.querySelector('svg').style.transform = 'rotate(' + Math.round(dist * 3) + 'deg)';
-        ind.classList.toggle('ptr-ready', dist >= THRESHOLD);
+        tip.style.transform = 'translate(-50%, ' + (d + 10) + 'px)';
+      }
+
+      function stopHold() {
+        if (holdRaf) cancelAnimationFrame(holdRaf);
+        holdRaf = 0; holdStart = 0; ready = false;
+        ind.classList.remove('ptr-ready');
+        setRing(0);
+      }
+
+      function tick() {
+        if (!holdStart) return;
+        var frac = (Date.now() - holdStart) / HOLD_MS;
+        setRing(frac);
+        if (frac >= 1) {
+          if (!ready) {
+            ready = true;
+            ind.classList.add('ptr-ready');
+            tip.textContent = 'Solte para atualizar';
+            if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+          }
+          holdRaf = 0;
+          return;
+        }
+        var left = Math.ceil((HOLD_MS - (Date.now() - holdStart)) / 1000);
+        tip.textContent = 'Segure mais ' + left + 's';
+        holdRaf = requestAnimationFrame(tick);
+      }
+
+      function show(dist) {
+        place(dist);
+        icon.style.transform = 'rotate(' + Math.round(dist * 3) + 'deg)';
+        if (dist >= THRESHOLD) {
+          tip.style.opacity = '1';
+          if (!holdStart) { holdStart = Date.now(); holdRaf = requestAnimationFrame(tick); }
+        } else {
+          tip.style.opacity = dist > 20 ? '1' : '0';
+          tip.textContent = 'Puxe e segure para atualizar';
+          stopHold();
+        }
       }
 
       function hide() {
+        stopHold();
         ind.classList.add('ptr-back');
-        ind.classList.remove('ptr-ready');
-        ind.style.transform = 'translateY(-60px)';
+        ind.style.transform = 'translateY(-64px)';
         ind.style.opacity = '0';
+        tip.style.opacity = '0';
+        tip.style.transform = 'translate(-50%, -40px)';
         setTimeout(function () { ind.classList.remove('ptr-back'); }, 260);
       }
 
@@ -5424,15 +5503,18 @@
 
       function doRefresh() {
         refreshing = true;
+        if (holdRaf) cancelAnimationFrame(holdRaf);
         ind.classList.add('ptr-back', 'ptr-loading');
-        ind.style.transform = 'translateY(' + (THRESHOLD - 38) + 'px)';
+        ind.style.transform = 'translateY(' + (THRESHOLD - 36) + 'px)';
         ind.style.opacity = '1';
+        tip.textContent = 'Atualizando...';
         flushCloud().then(function () { window.location.reload(); });
       }
 
       document.addEventListener('touchstart', function (e) {
-        if (!e.touches || e.touches.length !== 1 || !atTop() || blocked()) { tracking = false; return; }
-        tracking = true; pulling = false; pull = 0;
+        tracking = false; pulling = false; pull = 0;
+        if (!e.touches || e.touches.length !== 1 || !atTop() || blocked() || insideScrolledBox(e.target)) return;
+        tracking = true;
         startY = e.touches[0].clientY; startX = e.touches[0].clientX;
       }, { passive: true });
 
@@ -5441,13 +5523,13 @@
         var dy = e.touches[0].clientY - startY;
         var dx = e.touches[0].clientX - startX;
         if (!pulling) {
-          if (dy <= 6 || Math.abs(dx) > Math.abs(dy) || !atTop()) {
-            if (dy < 0 || Math.abs(dx) > 10) tracking = false;
-            return;
-          }
+          // Só vira "puxar para atualizar" quando o dedo desce claramente, na vertical, com a tela no topo.
+          // Qualquer outro movimento (subir, ir para o lado) fica para a rolagem normal.
+          if (dy < 0 || Math.abs(dx) > Math.abs(dy) || !atTop()) { tracking = false; return; }
+          if (dy < START_AT) return;
           pulling = true;
         }
-        pull = dy * 0.55; // resistência, para ficar parecido com o iPhone
+        pull = (dy - START_AT) * 0.5;
         if (pull > 0) {
           if (e.cancelable) e.preventDefault();
           show(pull);
@@ -5459,12 +5541,36 @@
       function end() {
         if (!tracking) return;
         tracking = false;
-        if (pulling && pull >= THRESHOLD && !blocked()) doRefresh();
+        if (pulling && ready && pull >= THRESHOLD && !blocked()) doRefresh();
         else if (pulling) hide();
         pulling = false; pull = 0;
       }
       document.addEventListener('touchend', end, { passive: true });
-      document.addEventListener('touchcancel', end, { passive: true });
+      document.addEventListener('touchcancel', function () { tracking = true; pull = 0; ready = false; end(); }, { passive: true });
+    })();
+  </script>
+
+  <script>
+    // Ao voltar para o app depois de um tempo fora, mostra a tela inicial,
+    // a não ser que ela esteja editando um agendamento, um cliente ou digitando algo.
+    (function () {
+      var AWAY_MS = 60 * 1000;
+      var hiddenAt = 0;
+      function isEditing() {
+        if (typeof state !== 'undefined' && state && state.apptInlineOpen) return true;
+        if (document.querySelector('.ios-modal:not(.hidden)')) return true;
+        var a = document.activeElement;
+        return Boolean(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable));
+      }
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+        if (!hiddenAt || Date.now() - hiddenAt < AWAY_MS) return;
+        hiddenAt = 0;
+        if (typeof state === 'undefined' || !state || !state.isLoggedIn || isEditing()) return;
+        if (state.activeTab !== 'inicio' || state.workMode) {
+          if (typeof setTab === 'function') setTab('inicio');
+        }
+      });
     })();
   </script>
 </body>
