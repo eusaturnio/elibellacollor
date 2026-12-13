@@ -1124,6 +1124,7 @@
       contactedClients: {},
       dismissedNotifs: {},
       recentEventNotifs: [],
+      belePaid: {}, // dia (AAAA-MM-DD) -> quanto já foi pago à Belê
       services: JSON.parse(JSON.stringify(DEFAULT_SERVICES)),
       clients: [],
       appointments: []
@@ -1146,6 +1147,7 @@
           if (parsed && parsed.contactedClients) state.contactedClients = parsed.contactedClients;
           if (parsed && parsed.dismissedNotifs) state.dismissedNotifs = parsed.dismissedNotifs;
           if (parsed && Array.isArray(parsed.recentEventNotifs)) state.recentEventNotifs = parsed.recentEventNotifs;
+          if (parsed && parsed.belePaid && typeof parsed.belePaid === 'object') state.belePaid = parsed.belePaid;
           if (parsed && Array.isArray(parsed.services)) {
             state.services = parsed.services.map(s => ({ returnDays: 15, ...s }));
           }
@@ -1205,6 +1207,7 @@
         contactedClients: state.contactedClients || {},
         dismissedNotifs: state.dismissedNotifs || {},
         recentEventNotifs: Array.isArray(state.recentEventNotifs) ? state.recentEventNotifs : [],
+        belePaid: state.belePaid || {},
         updatedAt: Date.now(),
         sessionId: LOCAL_SESSION_ID
       }));
@@ -1247,6 +1250,7 @@
         appointments: state.appointments || [],
         contactedClients: state.contactedClients || {},
         dismissedNotifs: state.dismissedNotifs || {},
+        belePaid: state.belePaid || {},
         weeklyGoal: state.weeklyGoal
       }));
     }
@@ -1305,6 +1309,7 @@
       });
       const localContacted = Object.assign({}, state.contactedClients || {});
       const localDismissed = Object.assign({}, state.dismissedNotifs || {});
+      const localBelePaid = Object.assign({}, state.belePaid || {});
 
       if (dataSignature(snapshotLocalData()) !== dataSignature(remote)) {
         saveAutoBackup('Antes de receber os dados da nuvem');
@@ -1318,6 +1323,7 @@
         MERGE_KEYS.forEach(k => { state[k] = (state[k] || []).concat(localOnly[k]); });
         state.contactedClients = Object.assign({}, localContacted, state.contactedClients || {});
         state.dismissedNotifs = Object.assign({}, localDismissed, state.dismissedNotifs || {});
+        state.belePaid = Object.assign({}, localBelePaid, state.belePaid || {});
         saveState();
         if (!state.apptInlineOpen) render();
         showToast(`${kept} ${kept === 1 ? 'item que só estava' : 'itens que só estavam'} neste aparelho ${kept === 1 ? 'foi juntado' : 'foram juntados'} à nuvem`);
@@ -1336,6 +1342,7 @@
       state.appointments = Array.isArray(d.appointments) ? d.appointments : [];
       state.contactedClients = d.contactedClients || {};
       state.dismissedNotifs = d.dismissedNotifs || {};
+      state.belePaid = d.belePaid || {};
       if (typeof d.weeklyGoal === 'number') state.weeklyGoal = d.weeklyGoal;
       saveState();
       render();
@@ -1377,6 +1384,7 @@
         state.contactedClients = (remote.contactedClients && typeof remote.contactedClients === 'object') ? remote.contactedClients : {};
         state.dismissedNotifs = (remote.dismissedNotifs && typeof remote.dismissedNotifs === 'object') ? remote.dismissedNotifs : {};
         state.recentEventNotifs = normalizeArray(remote.recentEventNotifs, []);
+        state.belePaid = (remote.belePaid && typeof remote.belePaid === 'object') ? remote.belePaid : {};
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {}
@@ -1461,6 +1469,7 @@
       state.contactedClients = {};
       state.dismissedNotifs = {};
       state.recentEventNotifs = [];
+      state.belePaid = {};
     }
 
     function initFirebaseSync() {
@@ -1930,7 +1939,12 @@
       const todayStr = getTodayStr();
       const unpaid = getUnpaidHomeAppointments().length;
       const toConfirm = state.appointments.filter(a => a.status === 'aguardando' && a.date >= todayStr && a.date <= addDaysStr(todayStr, 1)).length;
-      return unpaid + toConfirm;
+      // Dias com a parte da Belê ainda sem pagamento anotado (até 14 dias atrás) também contam no ícone
+      let beleDays = 0;
+      for (let i = 0; i <= 14; i++) {
+        if (beleDayStatus(addDaysStr(todayStr, -i)).pending > 0) beleDays++;
+      }
+      return unpaid + toConfirm + beleDays;
     }
 
     function updateAppBadge() {
@@ -2158,6 +2172,56 @@
       const elapsed = (Date.now() - new Date(iso).getTime()) / (1000 * 60 * 60 * 24);
       return elapsed < days;
     }
+
+    // Parte da Belê de um dia: o que já é devido (clientes do salão já atendidas), o que foi pago e o que falta
+    function beleDayStatus(dateStr) {
+      const owed = Math.round(computeDaySplits(dateStr)
+        .filter(a => a.isActive && a.status === 'concluido' && a.location === 'bele')
+        .reduce((acc, a) => acc + a.beleShare, 0) * 100) / 100;
+      const paid = Number((state.belePaid || {})[dateStr] || 0);
+      const pending = Math.max(0, Math.round((owed - paid) * 100) / 100);
+      return { owed, paid, pending };
+    }
+
+    function setBelePaid(dates, paid) {
+      if (!state.belePaid || typeof state.belePaid !== 'object') state.belePaid = {};
+      String(dates || '').split(',').filter(Boolean).forEach(dateStr => {
+        if (paid) state.belePaid[dateStr] = beleDayStatus(dateStr).owed;
+        else delete state.belePaid[dateStr];
+      });
+      saveState();
+      render();
+      if (typeof refreshNotificationsIfOpen === 'function') refreshNotificationsIfOpen();
+      showToast(paid ? 'Anotado: a parte da Belê está paga.' : 'Desfeito: a parte da Belê volta a ficar pendente.');
+    }
+
+    function renderBelePaidRow(dateStr) {
+      const st = beleDayStatus(dateStr);
+      if (st.owed <= 0) return '';
+      if (st.pending <= 0) {
+        return `
+                <div class="flex items-center justify-between gap-2 rounded-2xl bg-white/70 px-3 py-2">
+                  <p class="text-[11px] font-medium text-[#3F5A2A] flex items-center gap-1.5">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5" stroke-width="1.9"></i>
+                    Parte da Belê paga: ${formatBRL(st.owed)}
+                  </p>
+                  <button type="button" data-bele-unpaid="${dateStr}" class="text-[11px] font-medium text-[#8A8A8A] px-1.5">Desfazer</button>
+                </div>`;
+      }
+      const partial = st.paid > 0 ? ` (falta ${formatBRL(st.pending)})` : '';
+      return `
+                <div class="flex items-center justify-between gap-2 rounded-2xl bg-white/70 px-3 py-2">
+                  <p class="text-[11px] font-medium text-[#1A1A1A] leading-snug">Já pagou a parte da Belê?<br><span class="text-[#5A677D] font-normal">${formatBRL(st.owed)} deste dia${partial}</span></p>
+                  <button type="button" data-bele-paid="${dateStr}" class="shrink-0 rounded-full bg-[#1A1A1A] px-3 py-1.5 text-[11px] font-medium text-white active:scale-95 transition">Já paguei</button>
+                </div>`;
+    }
+
+    document.addEventListener('click', (e) => {
+      const paidBtn = e.target.closest && e.target.closest('[data-bele-paid]');
+      if (paidBtn) { e.preventDefault(); e.stopPropagation(); setBelePaid(paidBtn.dataset.belePaid, true); return; }
+      const unpaidBtn = e.target.closest && e.target.closest('[data-bele-unpaid]');
+      if (unpaidBtn) { e.preventDefault(); e.stopPropagation(); setBelePaid(unpaidBtn.dataset.beleUnpaid, false); }
+    });
 
     function isNotifDismissed(notifId) {
       const iso = state.dismissedNotifs[notifId];
@@ -2604,19 +2668,37 @@
       const todaySplits = computeDaySplits(todayStr);
       const todayDoneBele = todaySplits.filter(a => a.isActive && a.status === 'concluido' && a.location === 'bele');
       const todaySummary = summarizeAppointments(todaySplits);
-      if (todaySummary.repassBele > 0 && !isNotifDismissed(`repass-${todayStr}`)) {
+      // Parte da Belê ainda não paga (hoje e até 14 dias atrás). Só some quando ela tocar em "Já paguei".
+      const beleDue = [];
+      for (let i = 0; i <= 14; i++) {
+        const d = new Date(todayStr + 'T12:00:00');
+        d.setDate(d.getDate() - i);
+        const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const st = beleDayStatus(ds);
+        if (st.pending > 0) beleDue.push({ date: ds, d, ...st });
+      }
+      if (beleDue.length > 0) {
+        const totalDue = beleDue.reduce((acc, x) => acc + x.pending, 0);
+        const onlyToday = beleDue.length === 1 && beleDue[0].date === todayStr;
+        const dayLabel = x => x.date === todayStr ? 'Hoje' : x.d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
         dinheiro.push({
-          id: `repass-${todayStr}`,
+          id: 'repass-bele-pendente',
           category: 'dinheiro',
           priority: 86,
-          badge: 'Repasse para a Belê',
+          badge: 'Pagar a Belê',
           badgeCls: 'bg-[#CFDCF2] text-[#1A1A1A]',
-          title: `Separe ${formatBRL(todaySummary.repassBele)} para a Belê`,
-          lines: todayDoneBele.map(a => a.beleShare > 0
-            ? `${a.clientName}: ${formatBRL(a.beleShare)} (30% de ${formatBRL(a.price)})`
-            : `${a.clientName}: nada, foi a primeira do dia`),
-          suggestion: 'É a parte da Belê das clientes do salão que já terminaram hoje.',
-          actions: [{ label: 'Já repassei', attr: `data-dismiss-notif="repass-${todayStr}" data-dismiss-msg="Repasse anotado."`, primary: true }],
+          title: `Já pagou a parte da Belê? Falta ${formatBRL(totalDue)}`,
+          lines: onlyToday
+            ? todayDoneBele.map(a => a.beleShare > 0
+                ? `${a.clientName}: ${formatBRL(a.beleShare)} (30% de ${formatBRL(a.price)})`
+                : `${a.clientName}: nada, foi a primeira do dia`)
+            : beleDue.map(x => `${dayLabel(x)}: ${formatBRL(x.pending)}`),
+          suggestion: onlyToday
+            ? 'É a parte da Belê das clientes do salão que já terminaram hoje.'
+            : 'São os dias com parte da Belê ainda sem pagamento anotado.',
+          actions: beleDue.length === 1
+            ? [{ label: 'Já paguei', attr: `data-bele-paid="${beleDue[0].date}"`, primary: true }]
+            : [{ label: 'Já paguei tudo', attr: `data-bele-paid="${beleDue.map(x => x.date).join(',')}"`, primary: true }],
           hideDismiss: true
         });
       }
@@ -3250,6 +3332,8 @@
                     <p class="text-[10px] text-[#5A677D] leading-snug pt-2 border-t border-[#1A1A1A]/10">Em casa tudo é seu.</p>
                   `}
                 </div>
+
+                ${renderBelePaidRow(state.selectedDate)}
 
                 ${renderInlineApptCard()}
 
@@ -5312,6 +5396,7 @@
             if (typeof imported.weeklyGoal === 'number') state.weeklyGoal = imported.weeklyGoal;
             if (imported.contactedClients && typeof imported.contactedClients === 'object') state.contactedClients = imported.contactedClients;
             if (imported.dismissedNotifs && typeof imported.dismissedNotifs === 'object') state.dismissedNotifs = imported.dismissedNotifs;
+            if (imported.belePaid && typeof imported.belePaid === 'object') state.belePaid = imported.belePaid;
             saveState();
             render();
             showToast('Dados restaurados!');
