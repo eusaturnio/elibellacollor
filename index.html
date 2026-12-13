@@ -2377,6 +2377,7 @@
             phone: cliRec ? cliRec.phone : '',
             waMsg: `Oi ${a.clientName.split(' ')[0]}, te espero hoje às ${a.time || ''}!`,
             waLabel: 'Lembrar pelo WhatsApp',
+            doneOnWa: true,
             apptId: a.id
           });
         }
@@ -2404,6 +2405,7 @@
           phone: cliRec ? cliRec.phone : '',
           waMsg: `Oi ${first}, tudo bem? Passando para lembrar do seu horário amanhã às ${a.time || ''}${isBele ? ' no Salão da Belê' : ''}. Te espero!`,
           waLabel: 'Lembrar pelo WhatsApp',
+          doneOnWa: true,
           apptId: a.id
         });
       });
@@ -2412,6 +2414,24 @@
         if (isNotifDismissed(ev.id)) return;
         // Agendamento que já foi apagado não precisa mais de aviso
         if (ev.apptId && !state.appointments.some(a => a.id === ev.apptId)) return;
+        // Aviso de agendamento novo some quando o atendimento já foi concluído, cancelado, faltou ou o dia passou
+        if (ev.apptId) {
+          const ap = state.appointments.find(a => a.id === ev.apptId);
+          if (ap && (ap.status === 'concluido' || ap.status === 'cancelado' || ap.status === 'falta' || (ap.date && ap.date < todayStr))) return;
+        }
+        // Aviso de cancelamento some quando o dia passou ou o horário já foi ocupado por outra cliente
+        let slotDate = ev.slotDate, slotTime = ev.slotTime || '';
+        if (!slotDate && !ev.apptId && ev.id && ev.id.indexOf('ev-canc-') === 0) {
+          // Avisos antigos não guardavam a data: tira do próprio texto "(dd/mm/aaaa às hh:mm)"
+          const m = /\((\d{2})\/(\d{2})\/(\d{4}) às ([\d:-]+)\)/.exec(ev.title || '');
+          if (m) { slotDate = `${m[3]}-${m[2]}-${m[1]}`; slotTime = m[4] === '--:--' ? '' : m[4]; }
+        }
+        if (slotDate) {
+          if (slotDate < todayStr) return;
+          const filled = state.appointments.some(a => a.date === slotDate && (a.time || '') === slotTime &&
+            (a.status === 'agendado' || a.status === 'aguardando' || a.status === 'concluido'));
+          if (filled) return;
+        }
         hoje.push({
           id: ev.id,
           category: 'hoje',
@@ -2520,6 +2540,7 @@
             ],
             suggestion: `Parabenize ${c.name.split(' ')[0]} e convide para agendar um cuidado especial.`,
             phone: c.phone || '',
+            doneOnWa: true,
             waMsg: `Parabéns, ${c.name.split(' ')[0]}! Feliz aniversário, muitas felicidades! Se quiser comemorar se cuidando, me chama para agendarmos um horário especial.`,
             clientName: c.name,
             clientId: c.id
@@ -3020,7 +3041,7 @@
           <div class="flex items-center gap-1.5 flex-wrap pt-1">
             ${actionsHtml}
             ${waHref ? `
-              <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#DDE8CC] text-[#1A1A1A] text-xs font-medium hover:opacity-90 transition">
+              <a href="${waHref}" target="_blank" rel="noopener noreferrer" ${n.doneOnWa ? `data-wa-done-notif="${n.id}"` : ''} ${n.clientKey ? `data-wa-done-client="${escapeHtml(n.clientKey)}"` : ''} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#DDE8CC] text-[#1A1A1A] text-xs font-medium hover:opacity-90 transition">
                 <i data-lucide="message-circle" class="w-3.5 h-3.5" stroke-width="1.7"></i>
                 ${escapeHtml(n.waLabel || 'WhatsApp')}
               </a>
@@ -3581,6 +3602,19 @@
     }
 
     function attachNotificationActionListeners(container) {
+      // Mandou a mensagem pelo WhatsApp: o aviso já foi feito e sai da lista (o WhatsApp abre normalmente)
+      container.querySelectorAll('[data-wa-done-notif], [data-wa-done-client]').forEach(link => {
+        link.addEventListener('click', () => {
+          if (link.dataset.waDoneNotif) state.dismissedNotifs[link.dataset.waDoneNotif] = new Date().toISOString();
+          if (link.dataset.waDoneClient) state.contactedClients[link.dataset.waDoneClient] = new Date().toISOString();
+          saveState();
+          setTimeout(() => {
+            render();
+            refreshNotificationsIfOpen();
+          }, 400);
+        });
+      });
+
       container.querySelectorAll('[data-dismiss-notif]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.dismissedNotifs[btn.dataset.dismissNotif] = new Date().toISOString();
@@ -4630,6 +4664,8 @@
       attachNotificationActionListeners(main);
       attachApptFormListeners();
       updateAppBadge();
+      // Se a lista de avisos estiver aberta, ela se atualiza junto (o que já foi feito some na hora)
+      refreshNotificationsIfOpen();
 
       const alertsBtn = document.getElementById('enable-phone-alerts-btn');
       if (alertsBtn) {
@@ -5149,6 +5185,8 @@
         if (status === 'cancelado' && (!prevAppt || prevAppt.status !== 'cancelado')) {
           state.recentEventNotifs.unshift({
             id: 'ev-canc-' + Date.now(),
+            slotDate: date,
+            slotTime: time || '',
             badge: 'Cancelamento',
             badgeCls: 'tint-alert ink-alert',
             title: `${clientName} cancelou (${date.split('-').reverse().join('/')} às ${time || '--:--'})`,
