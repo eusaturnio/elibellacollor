@@ -19,7 +19,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <style>
     html, body {
-      touch-action: manipulation;
+      /* Só rolar: sem zoom por pinça nem por toque duplo */
+      touch-action: pan-x pan-y;
       overflow-x: hidden;
       -webkit-text-size-adjust: 100%;
     }
@@ -29,6 +30,8 @@
       color: #1A1A1A;
       -webkit-tap-highlight-color: transparent;
     }
+    /* Em todo o resto, toque duplo não dá zoom */
+    *, *::before, *::after { touch-action: manipulation; }
     input, select, textarea {
       font-size: 16px !important;
       box-sizing: border-box;
@@ -72,6 +75,23 @@
       scrollbar-width: none;
     }
   </style>
+  <script>
+    // Impede o zoom na tela. O Safari do iPhone ignora user-scalable=no,
+    // então os gestos de pinça e o Ctrl + rolagem são bloqueados aqui.
+    (function () {
+      var stop = function (e) { e.preventDefault(); };
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) {
+        document.addEventListener(t, stop, { passive: false });
+      });
+      document.addEventListener('touchmove', function (e) {
+        if ((e.touches && e.touches.length > 1) || (typeof e.scale === 'number' && e.scale !== 1)) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+      document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].indexOf(e.key) !== -1) e.preventDefault();
+      });
+    })();
+  </script>
   <style id="ios-design-system">
     /* Design system no estilo iOS: cores, tipografia, superfícies, vidro e movimento.
        Só muda a aparência; nenhuma função depende destas regras. */
